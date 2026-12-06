@@ -1,0 +1,11 @@
+@{
+    ViewBag.Title = "ApplicantDashboard | Resume";
+    string file = ViewBag.File;
+}
+
+<p>
+    <button data-get="/ApplicantDashboard/ResumeFile?file=@file&download=true">Download</button>
+    <button data-get="/ApplicantDashboard/Index">Back</button>
+</p>
+
+<iframe src="/ApplicantDashboard/ResumeFile?file=@file" style="width: 100%; height: 600px"></iframe>

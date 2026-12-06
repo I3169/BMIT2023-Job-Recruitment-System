@@ -1,0 +1,81 @@
+@using BMIT2023_As._Job_Recruitment_System.Models
+@using X.PagedList
+@model IPagedList<JobSearchVM>
+
+@{
+    ViewBag.Title = "JobSearch | Search";
+}
+
+<form data-ajax="true"
+      data-ajax-update="#target"
+      data-ajax-loading="#loader"
+      id="f" class="form">
+
+    <label>Keyword</label>
+    @Html.TextBox("keyword", "", new { type = "search", autofocus = "", data_trim = "" })
+    <span></span>
+
+    <label>Category</label>
+    @Html.DropDownList("category", (SelectList)ViewBag.CategoryList, "-- All --")
+    <span></span>
+
+    <label>Industry</label>
+    @Html.DropDownList("industry", (SelectList)ViewBag.IndustryList, "-- All --")
+    <span></span>
+
+    <label>Location</label>
+    @Html.DropDownList("location", (SelectList)ViewBag.LocationList, "-- All --")
+    <span></span>
+
+    <label>Job Type</label>
+    @Html.DropDownList("jobType", (SelectList)ViewBag.JobTypeList, "-- All --")
+    <span></span>
+
+    <label>Min Salary (RM)</label>
+    @Html.TextBox("minSalary", "", new { type = "number", min = 0 })
+    <span></span>
+
+    <label>Max Salary (RM)</label>
+    @Html.TextBox("maxSalary", "", new { type = "number", min = 0 })
+    <span></span>
+
+    <label>Sort By</label>
+    @Html.DropDownList("sort", (SelectList)ViewBag.SortList)
+    <span></span>
+
+    <section>
+        <button>Search</button>
+        <button type="reset">Reset</button>
+        <img src="/images/loader.gif" id="loader" style="display: none">
+    </section>
+</form>
+
+<p>
+    <a href="/JobSearch/Saved">Saved Jobs</a> |
+    <a href="/JobSearch/Recommended">Recommended For You</a> |
+    <a href="/JobSearch/Trending">Trending (Most Viewed)</a> |
+    <a href="/JobSearch/Trending?by=applied">Trending (Most Applied)</a> |
+    <a href="/JobSearch/Map">Map</a> |
+    <a href="/JobSearch/Recent">Recently Viewed</a>
+</p>
+
+<div id="target">
+    <partial name="_JobList">
+    </div>
+
+    @section foot {
+        <script>
+            // @@ts-nocheck (editor only: stops false IntelliSense errors, jQuery is loaded by the layout)
+            (() => {
+                let timer = null;
+
+                $('#f input').on('input', e => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => $('#f').submit(), 500);
+                });
+
+                $('#f select').on('change', e => $('#f').submit());
+    
+            })();
+        </script>
+    }

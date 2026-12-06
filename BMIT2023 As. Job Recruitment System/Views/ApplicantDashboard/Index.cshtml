@@ -1,0 +1,57 @@
+@using BMIT2023_As._Job_Recruitment_System.Models
+@using X.PagedList
+@model IPagedList<DashboardApplicantVM>
+
+@{
+    ViewBag.Title = "ApplicantDashboard | Dashboard";
+}
+
+<form data-ajax="true"
+      data-ajax-update="#target"
+      data-ajax-loading="#loader"
+      id="f" class="form">
+
+    <label>Name</label>
+    @Html.TextBox("name", "", new { type = "search", autofocus = "", data_trim = "" })
+    <span></span>
+
+    <label>Job</label>
+    @Html.DropDownList("jobId", (SelectList)ViewBag.JobList, "-- All --")
+    <span></span>
+
+    <label>Status</label>
+    @Html.DropDownList("status", (SelectList)ViewBag.StatusList, "-- All --")
+    <span></span>
+
+    <section>
+        <button>Search</button>
+        <img src="/images/loader.gif" id="loader" style="display: none">
+    </section>
+</form>
+
+<p>
+    <a href="/ApplicantDashboard/Vacancies">Vacancy Tracking</a> |
+    <a href="/ApplicantDashboard/ExportCsv">Export CSV</a> |
+    <a href="/ApplicantDashboard/ExportPdf">Export PDF</a>
+</p>
+
+<div id="target">
+    <partial name="_ApplicantList">
+    </div>
+
+    @section foot {
+        <script>
+            // @@ts-nocheck (editor only: stops false IntelliSense errors, jQuery is loaded by the layout)
+            (() => {
+                let timer = null;
+
+                $('#name').on('input', e => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => $('#f').submit(), 500);
+                });
+
+                $('#f select').on('change', e => $('#f').submit());
+    
+            })();
+        </script>
+    }

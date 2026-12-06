@@ -1,0 +1,69 @@
+@using BMIT2023_As._Job_Recruitment_System.Models
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<JobSearchVM>
+
+<p>
+    @Model.Count() of @Model.TotalItemCount record(s) |
+    Page @Model.PageNumber of @Model.PageCount
+</p>
+
+<table class="table">
+    <tr>
+        <th>Title</th>
+        <th>Company</th>
+        <th>Category</th>
+        <th>Location</th>
+        <th>Type</th>
+        <th>Salary (RM)</th>
+        <th>Posted</th>
+        <th>Views</th>
+        <th></th>
+    </tr>
+
+    @foreach (var j in Model)
+    {
+        <tr>
+            <td>@j.Title</td>
+            <td>@j.CompanyName</td>
+            <td>@j.Category</td>
+            <td>@j.Location</td>
+            <td>@j.JobType</td>
+            <td>@j.SalaryMin.ToString("N0") - @j.SalaryMax.ToString("N0")</td>
+            <td>@j.PostedDate.ToString("dd/MM/yyyy")</td>
+            <td>@j.ViewCount</td>
+            <td>
+                <button data-get="/JobSearch/Details/@j.ID">Detail</button>
+            </td>
+        </tr>
+    }
+</table>
+
+
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat    = "First";
+    options.LinkToLastPageFormat     = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat     = "Next";
+
+    var ajaxOptions = new AjaxOptions
+    {
+        HttpMethod       = "get",
+        UpdateTargetId   = "target", // NO NEED #
+        LoadingElementId = "#loader",
+    };
+}
+
+@Html.PagedListPager(
+    Model,
+    p => Url.Action(null, new
+    {
+        keyword = ViewBag.Keyword, category = ViewBag.Category, industry = ViewBag.Industry,
+        location = ViewBag.Location, jobType = ViewBag.JobType, minSalary = ViewBag.MinSalary,
+        maxSalary = ViewBag.MaxSalary, sort = ViewBag.Sort,
+        page = p
+    }),
+    PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+)
+

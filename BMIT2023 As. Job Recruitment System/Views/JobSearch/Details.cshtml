@@ -1,0 +1,39 @@
+@using BMIT2023_As._Job_Recruitment_System.Models
+@model JobSearchVM
+
+@{
+    ViewBag.Title = "JobSearch | Details";
+    bool saved = ViewBag.IsSaved;
+}
+
+<div class="detail">
+    <dl>
+        <dt>Title</dt>
+        <dd>@Model.Title</dd>
+        <dt>Company</dt>
+        <dd>@Model.CompanyName (@Model.Industry)</dd>
+        <dt>Category</dt>
+        <dd>@Model.Category</dd>
+        <dt>Location</dt>
+        <dd>@Model.Location</dd>
+        <dt>Job Type</dt>
+        <dd>@Model.JobType</dd>
+        <dt>Salary</dt>
+        <dd>RM @Model.SalaryMin.ToString("N0") - @Model.SalaryMax.ToString("N0")</dd>
+        <dt>Vacancies</dt>
+        <dd>@Model.Vacancies</dd>
+        <dt>Posted Date</dt>
+        <dd>@Model.PostedDate.ToString("dd/MM/yyyy")</dd>
+        <dt>Views</dt>
+        <dd>@Model.ViewCount</dd>
+        <dt>Description</dt>
+        <dd>@Model.Description</dd>
+    </dl>
+</div>
+
+<p>
+    <button data-post="/JobSearch/Bookmark/@Model.ID">@(saved ? "Remove from Saved" : "Save Job")</button>
+    @* TODO Module 7: <button data-get="/JobApplication/Apply/@Model.ID">Apply</button> *@
+    <button data-get="/JobSearch/Map?location=@Model.Location">View on Map</button>
+    <button data-get="/JobSearch/Index">Back</button>
+</p>

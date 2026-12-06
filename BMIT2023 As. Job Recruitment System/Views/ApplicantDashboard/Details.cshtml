@@ -1,0 +1,54 @@
+@using BMIT2023_As._Job_Recruitment_System.Models
+@model ApplicantEvaluateVM
+
+@{
+    ViewBag.Title = "ApplicantDashboard | Evaluation";
+    DashboardApplicantVM a = ViewBag.Applicant;
+}
+
+<div class="detail">
+    <dl>
+        <dt>Name</dt>
+        <dd>@a.Name</dd>
+        <dt>Email</dt>
+        <dd>@a.Email</dd>
+        <dt>Applied For</dt>
+        <dd>@a.JobTitle</dd>
+        <dt>Education</dt>
+        <dd>@a.Education</dd>
+        <dt>Experience</dt>
+        <dd>@a.YearOfExperience year(s)</dd>
+        <dt>Location</dt>
+        <dd>@a.Location</dd>
+        <dt>Preferred Salary</dt>
+        <dd>@(a.PreferredSalary?.ToString("N0") ?? "-")</dd>
+        <dt>Skills</dt>
+        <dd>@a.Skills</dd>
+        <dt>Applied On</dt>
+        <dd>@a.ApplicationDate.ToString("dd/MM/yyyy")</dd>
+    </dl>
+</div>
+
+<form method="post" class="form">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <input type="hidden" asp-for="ApplicationID">
+
+    <label asp-for="Status"></label>
+    @Html.DropDownListFor(m => m.Status, (SelectList)ViewBag.StatusList)
+    <span asp-validation-for="Status"></span>
+
+    <label asp-for="Remarks"></label>
+    <textarea asp-for="Remarks" rows="4"></textarea>
+    <span asp-validation-for="Remarks"></span>
+
+    <section>
+        <button>Save</button>
+        <button type="reset">Reset</button>
+        <button type="button" data-get="/ApplicantDashboard/Index">Back</button>
+        @if (a.ResumeFile != null)
+        {
+            <button type="button" data-get="/ApplicantDashboard/Resume?file=@a.ResumeFile">Resume</button>
+        }
+    </section>
+</form>

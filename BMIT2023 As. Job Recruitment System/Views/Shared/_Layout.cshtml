@@ -1,5 +1,42 @@
 ﻿@*
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
-@{
-}
+
+@*Sandi part testing*@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="/css/pager.css">
+    <link rel="stylesheet" href="/css/app.css">
+    @RenderSection("head", false)
+</head>
+<body>
+    <div class="info">@Html.Raw(TempData["Info"])</div>
+
+    <nav>
+        <b>Job Search</b>
+        <a href="/JobSearch/Index">Search</a>
+        <a href="/JobSearch/Recommended">Recommended</a>
+        <a href="/JobSearch/Saved">Saved</a>
+        <b>Applicants</b>
+        <a href="/ApplicantDashboard/Index">Dashboard</a>
+        <a href="/ApplicantDashboard/Vacancies">Vacancies</a>
+        <div></div>
+    </nav>
+
+    <main>
+        <h1>@ViewBag.Title</h1>
+        @RenderBody()
+    </main>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/jquery.validate.min.js"></script>
+    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
+    <script src="/js/app.js"></script>
+    @RenderSection("foot", false)
+</body>
+</html>

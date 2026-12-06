@@ -1,0 +1,42 @@
+@using BMIT2023_As._Job_Recruitment_System.Models
+@model IEnumerable<JobSearchVM>
+
+@{
+    // Shared by JobSearch/Saved, Trending and Recent (Title set in controller)
+    string? from = ViewBag.From;
+}
+
+<p>@Model.Count() record(s)</p>
+
+<table class="table">
+    <tr>
+        <th>Title</th>
+        <th>Company</th>
+        <th>Location</th>
+        <th>Type</th>
+        <th>Salary (RM)</th>
+        <th>Views</th>
+        <th></th>
+    </tr>
+
+    @foreach (var j in Model)
+    {
+        <tr>
+            <td>@j.Title</td>
+            <td>@j.CompanyName</td>
+            <td>@j.Location</td>
+            <td>@j.JobType</td>
+            <td>@j.SalaryMin.ToString("N0") - @j.SalaryMax.ToString("N0")</td>
+            <td>@j.ViewCount</td>
+            <td>
+                <button data-get="/JobSearch/Details/@j.ID">Detail</button>
+                @if (from == "saved")
+                {
+                    <button data-post="/JobSearch/Bookmark/@j.ID?from=saved">Remove</button>
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+<p><button data-get="/JobSearch/Index">Back to Search</button></p>
