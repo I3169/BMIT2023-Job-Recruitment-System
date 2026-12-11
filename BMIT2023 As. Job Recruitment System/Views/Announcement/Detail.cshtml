@@ -1,0 +1,15 @@
+﻿@model Announcement
+
+@{
+    ViewBag.Title = Model.Title;
+}
+
+<p>Published @Model.CreatedAt.ToString("dd MMM yyyy")</p>
+
+<div style="white-space: pre-wrap">@Model.Content</div>
+
+<p>
+    <a asp-controller="PublicAnnouncement" asp-action="List">
+        Back to announcements
+    </a>
+</p>

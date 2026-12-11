@@ -1,0 +1,66 @@
+﻿@model SubscriptionStatusVM
+
+@{
+    ViewBag.Title = "My Subscription";
+}
+
+<h2>My Subscription</h2>
+<p>
+    <a asp-action="SubscriptionHistory">Subscription History</a> |
+    <a asp-action="PaymentHistory">Payment History</a>
+</p>
+
+@if (Model.Current is { } current)
+{
+    <h3>Current Subscription</h3>
+
+    @if (Model.DaysUntilExpiry is int days && Model.Scheduled == null)
+    {
+        <p class="text-danger" role="alert">
+            Your subscription expires in @days day(s).
+            You can select a new plan after the expiry date.
+        </p>
+    }
+
+    <table class="table">
+        <tr><th>Plan</th><td>@current.Payment.PlanName</td></tr>
+        <tr><th>Start (UTC)</th><td>@current.StartAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
+        <tr><th>Expiry (UTC)</th><td>@current.EndAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
+        <tr><th>Active Job Limit</th><td>@current.JobPostingLimit</td></tr>
+    </table>
+
+    @if (Model.Scheduled == null)
+    {
+        <p>You can purchase Normal or Premium again after this subscription expires.</p>
+    }
+}
+else if (Model.Scheduled == null)
+{
+    @if (Model.LastExpiredAtUtc is DateTime expiredAt)
+    {
+        <p>
+            Your previous subscription expired on
+            @expiredAt.ToString("dd MMM yyyy HH:mm") UTC.
+        </p>
+    }
+    else
+    {
+        <p>You do not have an active subscription.</p>
+    }
+
+    <a asp-action="Plans">Choose a Subscription Plan</a>
+}
+
+@* Existing scheduled terms are displayed, but new early renewals are no longer offered. *@
+@if (Model.Scheduled is { } scheduled)
+{
+    <h3>Already Scheduled (Previous Purchases)</h3>
+    <p>This subscription was purchased before early renewal was removed.</p>
+    <table class="table">
+        <tr><th>Plan</th><td>@scheduled.Payment.PlanName</td></tr>
+        <tr><th>Start (UTC)</th><td>@scheduled.StartAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
+        <tr><th>Expiry (UTC)</th><td>@scheduled.EndAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
+    </table>
+}
+
+<p class="text-muted">Stripe TEST mode: payments use test cards only.</p>

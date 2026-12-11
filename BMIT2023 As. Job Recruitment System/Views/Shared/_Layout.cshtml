@@ -1,8 +1,29 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@using System.Security.Claims
+@using BMIT2023_As._Job_Recruitment_System.Models
+@inject DB db
 
-@*Sandi part testing*@
+@{
+    bool hasNewAnnouncements = false;
+
+    if (User.Identity?.IsAuthenticated == true &&
+        ViewData["AnnouncementListOpened"] is not true)
+    {
+        // Per-user read state; a shared browser cookie is not sufficient.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId))
+        {
+            var lastSeen = db.Users
+                .Where(u => u.UserID == userId)
+                .Select(u => u.LastSeenAnnouncementAt)
+                .FirstOrDefault();
+
+            hasNewAnnouncements = db.Announcements.Any(a =>
+                !a.IsDeleted &&
+                (!lastSeen.HasValue || a.CreatedAt > lastSeen.Value));
+        }
+    }
+}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,8 +35,7 @@
     @RenderSection("head", false)
 </head>
 <body>
-    <div class="info">@Html.Raw(TempData["Info"])</div>
-
+    <div class="info">@TempData["Info"]</div>
     <nav>
         <b>Job Search</b>
         <a href="/JobSearch/Index">Search</a>
@@ -24,6 +44,42 @@
         <b>Applicants</b>
         <a href="/ApplicantDashboard/Index">Dashboard</a>
         <a href="/ApplicantDashboard/Vacancies">Vacancies</a>
+        <b>Subscription</b>
+        <a href="/Subscription/Plans">Plans</a>
+
+        @if (User.IsInRole("Admin"))//or a specify user id
+        {
+            <a asp-controller="AdminDashboard" asp-action="Index">
+                Admin Dashboard
+            </a>
+            <a asp-controller="AdminUser" asp-action="Index">
+                Manage Users
+            </a>
+            <a asp-controller="Announcement" asp-action="Index">
+                Manage Announcements
+            </a>
+            <a asp-controller="SubscriptionPlan" asp-action="Index">
+                Manage Plans
+            </a>
+        }
+
+        <a asp-controller="PublicAnnouncement"
+           asp-action="List">
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span aria-hidden="true">🔔</span>
+            }
+
+            Announcements
+
+            @if (hasNewAnnouncements)
+            {
+                <span style="color:red"
+                      title="New announcements">●</span>
+            }
+        </a>
+
         <div></div>
     </nav>
 

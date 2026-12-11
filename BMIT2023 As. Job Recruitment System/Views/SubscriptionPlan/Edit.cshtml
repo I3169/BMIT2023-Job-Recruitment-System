@@ -1,0 +1,46 @@
+﻿@model SubscriptionPlanVM
+
+@{
+    SubscriptionPlan plan = ViewBag.Plan;
+    ViewBag.Title = "Edit Subscription Plan Price";
+}
+
+<form method="post"
+      asp-action="Edit"
+      asp-route-id="@plan.PlanID"
+      asp-antiforgery="true"
+      class="form">
+
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <label>Product ID</label>
+    <b>@plan.PlanID</b>
+    <br />
+
+    <label>Product name</label>
+    <b>@plan.PlanName</b>
+    <br />
+
+    <label>Duration</label>
+    <b>@plan.DurationMonths month(s)</b>
+    <br />
+
+    <label>Posting allowance</label>
+    <b>@plan.JobPostingLimit active jobs</b>
+    <br />
+
+    <label asp-for="Price">Price per month (RM)</label>
+    <input asp-for="Price"
+           type="number"
+           min="0.01"
+           max="99999.99"
+           step="0.01"
+           autofocus />
+    <span asp-validation-for="Price"></span>
+
+    <section>
+        <button type="submit">Update</button>
+        <button type="reset">Reset</button>
+        <a asp-action="Index">Cancel</a>
+    </section>
+</form>

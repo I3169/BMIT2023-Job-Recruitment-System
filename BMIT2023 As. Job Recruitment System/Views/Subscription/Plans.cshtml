@@ -1,0 +1,117 @@
+﻿@model IEnumerable<SubscriptionPlan>
+
+@{
+    ViewBag.Title = "Subscription Plans";
+}
+
+@section head {
+    <style>
+        .plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: 24px;
+            max-width: 850px;
+            margin: 30px auto;
+        }
+
+        .plan-card {
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: white;
+            color: #243247;
+        }
+
+            .plan-card.premium {
+                border: 2px solid goldenrod;
+            }
+
+        .plan-price {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .plan-card ul {
+            flex: 1;
+            line-height: 2;
+        }
+
+        .plan-button {
+            display: block;
+            padding: 12px;
+            background: #2455a5;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .plan-card.premium .plan-button {
+            background: gold;
+            color: #222;
+        }
+
+        .plan-button:hover {
+            opacity: 0.9;
+        }
+    </style>
+}
+
+<p>
+    Choose a monthly subscription plan for your company's
+    recruitment needs.
+</p>
+
+@if (!Model.Any())
+{
+    <p>No subscription plans are currently available.</p>
+}
+else
+{
+    <div class="plans">
+
+        @foreach (var p in Model)
+        {
+            <div class="plan-card @(p.PlanID == "P02" ? "premium" : "")">
+
+                <h2>@p.PlanName</h2>
+
+                <div class="plan-price">
+                    RM @p.Price.ToString("N2")
+                </div>
+
+                <p>Per calendar month</p>
+
+                <ul>
+                    <li>
+                        Up to @p.JobPostingLimit active job postings
+                    </li>
+
+                    <li>Purchase again after expiry</li>
+
+                    @if (p.PlanID == "P02")
+                    {
+                        <li>Premium job highlighting (Coming soon)</li>
+                    }
+                </ul>
+
+                @if (p.Price > 0)
+                {
+                    <a asp-action="Checkout"
+                       asp-route-id="@p.PlanID"
+                       class="plan-button">
+                        Select Plan
+                    </a>
+                }
+                else
+                {
+                    <p>Currently unavailable.</p>
+                }
+
+            </div>
+        }
+
+    </div>
+}

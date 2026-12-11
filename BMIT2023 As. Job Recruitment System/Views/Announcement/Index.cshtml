@@ -1,0 +1,45 @@
+﻿@model IReadOnlyList<Announcement>
+
+@{
+    ViewBag.Title = "Manage Announcements";
+}
+
+<p><a asp-action="Create">Create announcement</a></p>
+
+@if (Model.Count == 0)
+{
+    <p>No announcements found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Created (UTC)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var announcement in Model)
+            {
+                <tr>
+                    <td>@announcement.Title</td>
+                    <td>@announcement.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@announcement.AnnouncementID">Edit</a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@announcement.AnnouncementID"
+                              asp-antiforgery="true"
+                              method="post"
+                              onsubmit="return confirm('Remove this announcement?');">
+                            <button type="submit">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,16 @@
+﻿A001	Alyssa Lim	alyssa.admin@example.com	Not Applicable	Admin	0	2026-12-01 00:00:00
+E001	Daniel Tan	daniel.tan@example.com	Meridian Digital Sdn Bhd	Employer	0	2026-12-01 00:00:00
+E002	Farah Rahman	farah.rahman@example.com	Bintang Tech Solutions Sdn Bhd	Employer	0	2026-12-01 00:00:00
+E003	Jason Wong	jason.wong@example.com	Nova Analytics Sdn Bhd	Employer	0	2026-12-01 00:00:00
+J001	Mei Ling Lee	meiling.lee@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J002	Ahmad Hakim	ahmad.hakim@example.com	Not Applicable	JobSeeker	1	2026-12-01 00:00:00
+J003	Priya Nair	priya.nair@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J004	Kok Wei Tan	kokwei.tan@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J005	Sarah Ong	sarah.ong@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J006	Amir Iskandar	amir.iskandar@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J007	Nadia Yusuf	nadia.yusuf@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J008	Ethan Chong	ethan.chong@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J009	Nurul Aziz	nurul.aziz@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J010	Hui Xin Goh	huixin.goh@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00
+J011	Ryan Chew	ryan.chew@example.com	Not Applicable	JobSeeker	1	2026-12-01 00:00:00
+J012	Siti Hawa	siti.hawa@example.com	Not Applicable	JobSeeker	0	2026-12-01 00:00:00

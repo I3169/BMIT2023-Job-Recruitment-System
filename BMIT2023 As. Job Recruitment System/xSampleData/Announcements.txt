@@ -1,0 +1,10 @@
+﻿// insert onebyone id auto generated
+Platform Launch Notice	The recruitment portal is open for demonstration and testing.	2026-11-25 08:00:00	False
+New Employer Features	Employers can view company details and subscription options.	2026-12-03 09:00:00	False
+Recruitment Tips	Prepare a clear resume and keep your job preferences updated.	2026-12-05 10:00:00	False
+Normal and Premium Plans	Two monthly plans are available for employer subscription testing.	2026-12-07 11:00:00	False
+Resume Profile Reminder	Job seekers should review the accuracy of their profile details.	2026-12-08 12:00:00	False
+New Job Search Filters	Job search features are being integrated by the development team.	2026-12-09 13:00:00	False
+Subscription Checkout Available	Employers will be able to test checkout using Stripe TEST mode.	2026-12-10 14:00:00	False
+System Maintenance This Weekend	The student demonstration system may be unavailable during maintenance.	2026-12-11 15:00:00	False
+Old Announcement Hidden	This announcement is deliberately marked deleted for testing.	2026-12-12 16:00:00	False

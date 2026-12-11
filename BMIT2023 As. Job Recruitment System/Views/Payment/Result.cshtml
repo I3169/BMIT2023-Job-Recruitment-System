@@ -1,0 +1,53 @@
+﻿@model PaymentTransaction
+
+@{
+    ViewBag.Title = "Payment Status";
+    bool cancelled = ViewBag.Cancelled == true;
+}
+
+<h2>Payment Status</h2>
+
+@if (cancelled && Model.Status == "Pending")
+{
+    <p>You returned from Stripe Checkout. Payment has not been confirmed yet.</p>
+}
+
+<p><strong>Plan:</strong> @Model.PlanName</p>
+<p><strong>Amount:</strong> RM @Model.Amount.ToString("N2")</p>
+<p><strong>Status:</strong> @Model.Status</p>
+
+@if (Model.Status == "Pending")
+{
+    if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
+    {
+        <p>Checkout could not be started. Please return to Plans and try again.</p>
+    }
+    else
+    {
+        <p>Payment has not yet been verified. No subscription has been activated.</p>
+        <form asp-controller="Payment" asp-action="ConfirmPayment" method="post" asp-antiforgery="true">
+            <input type="hidden" name="id" value="@Model.PaymentID" />
+            <button type="submit">Verify Payment with Stripe</button>
+        </form>
+    }
+}
+else if (Model.Status == "Paid" && Model.FulfilledAtUtc.HasValue)
+{
+    <p>Stripe payment confirmed. Your subscription is active.</p>
+    <p><a asp-action="Receipt" asp-route-id="@Model.PaymentID">View electronic receipt</a></p>
+}
+else if (Model.Status == "Paid")
+{
+    <p>Payment confirmed, but activation requires Admin review or a refund.</p>
+    <p><a asp-action="Receipt" asp-route-id="@Model.PaymentID">View payment receipt</a></p>
+}
+else
+{
+    <p>This Checkout Session did not activate a subscription.</p>
+}
+
+<p>
+    <a asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a> |
+    <a asp-controller="Subscription" asp-action="MySubscription">My Subscription</a> |
+    <a asp-controller="Subscription" asp-action="Plans">View Plans</a>
+</p>

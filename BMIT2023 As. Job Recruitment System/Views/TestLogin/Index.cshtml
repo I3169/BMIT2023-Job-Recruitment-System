@@ -1,0 +1,61 @@
+﻿@model IReadOnlyList<User>
+@using System.Security.Claims
+@{
+    ViewBag.Title = "Local Test Login";
+    var currentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<h2>Local Test Login — Development Only</h2>
+<p>
+    <strong>Warning:</strong> This page bypasses passwords for local testing only.
+    It must be removed before deployment and replaced by the team's real Account login.
+</p>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <p>
+        Currently signed in as:
+        <strong>@User.Identity.Name</strong> (@currentId) —
+        <strong>@User.FindFirstValue(ClaimTypes.Role)</strong>
+    </p>
+    <form asp-controller="TestLogin" asp-action="Logout" method="post" asp-antiforgery="true">
+        <button type="submit">Sign out</button>
+    </form>
+}
+else
+{
+    <p>Not signed in.</p>
+}
+
+<h3>Switch to a sample user</h3>
+<form asp-controller="TestLogin" asp-action="Login" method="post" asp-antiforgery="true">
+    <label for="userId">Test account</label>
+    <select id="userId" name="userId" required>
+        <option value="">-- Choose user --</option>
+        @foreach (var user in Model)
+        {
+            <option value="@user.UserID" disabled="@user.IsBlocked">
+                @user.UserID — @user.Name (@user.Role) @(user.IsBlocked ? "[BLOCKED]" : "")
+            </option>
+        }
+    </select>
+    <button type="submit">Sign in as selected user</button>
+</form>
+
+<h3>Test pages</h3>
+<p>
+    <a asp-controller="Home" asp-action="Index">Home</a> |
+    <a asp-controller="Subscription" asp-action="Plans">Public Plans</a> |
+    <a asp-controller="PublicAnnouncement" asp-action="List">Public Announcements</a>
+</p>
+<p>
+    <a asp-controller="AdminDashboard" asp-action="Index">Admin Dashboard</a> |
+    <a asp-controller="AdminUser" asp-action="Index">Manage Users</a> |
+    <a asp-controller="Announcement" asp-action="Index">Manage Announcements</a> |
+    <a asp-controller="SubscriptionPlan" asp-action="Index">Manage Plans</a>
+</p>
+<p>
+    <a asp-controller="Subscription" asp-action="MySubscription">My Subscription</a> |
+    <a asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a> |
+    <a asp-controller="Subscription" asp-action="SubscriptionHistory">Subscription History</a>
+</p>

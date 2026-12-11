@@ -1,0 +1,33 @@
+﻿@model SubscriptionCheckoutVM
+
+@{
+    ViewBag.Title = "Subscription Checkout";
+}
+
+<h2>Subscription Checkout</h2>
+<p>Review your plan before paying.</p>
+
+<table class="table">
+    <tr><th>Company</th><td>@Model.CompanyName</td></tr>
+    <tr><th>Plan</th><td>@Model.PlanName (@Model.PlanID)</td></tr>
+    <tr><th>Duration</th><td>@Model.DurationMonths calendar month(s)</td></tr>
+    <tr><th>Active Job Slots</th><td>@Model.JobPostingLimit</td></tr>
+    <tr><th>Total</th><td><strong>RM @Model.Price.ToString("N2")</strong></td></tr>
+</table>
+
+<p><strong>Stripe TEST Mode:</strong> No real money will be charged.</p>
+
+<form asp-controller="Payment"
+      asp-action="CreateCheckoutSession"
+      asp-route-id="@Model.PlanID"
+      method="post"
+      asp-antiforgery="true">
+
+    <input type="hidden" name="paymentId" value="@Guid.NewGuid()" />
+    <input type="hidden" name="totalSen"
+           value="@(decimal.ToInt64(Model.Price * 100m))" />
+
+    <button type="submit">Pay with Card — Stripe TEST</button>
+</form>
+
+<p><a asp-action="Plans">Back to Plans</a></p>

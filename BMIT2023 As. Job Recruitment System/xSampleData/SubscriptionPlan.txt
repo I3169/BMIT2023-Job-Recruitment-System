@@ -1,0 +1,2 @@
+﻿P01	Normal Monthly	199.00	1	3
+P02	Premium Monthly	499.00	1	10

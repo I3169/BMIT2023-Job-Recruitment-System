@@ -1,0 +1,16 @@
+﻿@model string
+
+@{
+    ViewBag.Title = "Company Required";
+}
+
+<p>
+    You must register a company before purchasing
+    a subscription.
+</p>
+
+<p>Selected plan: @Model</p>
+
+<p>
+    <a asp-action="Plans">Back to Plans</a>
+</p>
