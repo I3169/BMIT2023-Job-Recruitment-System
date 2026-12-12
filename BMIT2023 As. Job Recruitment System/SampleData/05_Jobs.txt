@@ -1,0 +1,6 @@
+J101	Software Developer	Build web systems.	C#, SQL	3000	5000	Published	2026-12-11 09:00:00	2026-12-22 23:59:00	40	2	Kuala Lumpur	Full-time	3.1390	101.6869	C101
+J102	Accountant	Handle accounts.	Excel	2500	4000	Published	2026-12-09 09:00:00	2026-12-14 23:59:00	15	1	Johor Bahru	Full-time	1.4927	103.7414	C102
+J103	Marketing Intern	Support campaigns.	Communication	800	1200	Published	2026-12-02 09:00:00	2027-01-01 23:59:00	70	3	Penang	Internship	5.4164	100.3327	C101
+J104	Network Engineer	Maintain networks.	Networking	3500	5500	Published	2026-12-10 09:00:00	2026-12-17 23:59:00	25	1	Kuala Lumpur	Contract			C102
+J105	Data Analyst	Analyse data (draft).	SQL, Excel	3000	4500	Draft	2026-12-12 09:00:00	2027-01-11 23:59:00	0	1	Kuala Lumpur	Full-time	3.1390	101.6869	C101
+J106	Customer Service	Answer customers.	English	2000	2800	Closed	2026-11-22 09:00:00	2026-12-07 23:59:00	12	2	Penang	Part-time	5.4164	100.3327	C101

@@ -1,0 +1,4 @@
+U101	ali	ali@mail.com	dummy-hash	Ali Ahmad	0123456789	Active	2026-12-01 09:00:00	default.png	JobSeeker
+U102	mei	mei@mail.com	dummy-hash	Tan Mei Ling	0111111111	Active	2026-12-01 09:00:00	default.png	JobSeeker
+U103	raj	raj@mail.com	dummy-hash	Raj Kumar	0122222222	Active	2026-12-01 09:00:00	default.png	JobSeeker
+U104	siti	siti@mail.com	dummy-hash	Siti Aminah	0133333333	Active	2026-12-01 09:00:00	default.png	JobSeeker

@@ -1,0 +1,100 @@
+@using BMIT2023_As._Job_Recruitment_System.Models
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<DashboardApplicantVM>
+
+@{
+    string[] fields = ["Name", "Job", "Experience", "Status"];
+}
+
+@Html.Hidden("sort", (string?)ViewBag.Sort, new { form = "f" })
+@Html.Hidden("dir" , (string?)ViewBag.Dir , new { form = "f" })
+
+@* Current list address (filters, sort, page) used by the 30-second refresh *@
+<span id="state" hidden data-url="@Url.Action(null, new { jobId = ViewBag.JobID, status = ViewBag.Status, name = ViewBag.Name, sort = ViewBag.Sort, dir = ViewBag.Dir, page = Model.PageNumber })"></span>
+
+<p class="meta">
+    @Model.Count() of @Model.TotalItemCount record(s) |
+    Page @Model.PageNumber of @Model.PageCount |
+    Last refreshed @DateTime.Now.ToString("HH:mm:ss")
+</p>
+
+<table class="table">
+    <tr>
+        <th></th>
+        @foreach (var f in fields)
+        {
+            string d = "asc";
+            string c = "";
+
+            if (f == ViewBag.Sort)
+            {
+                d = ViewBag.Dir == "des" ? "asc" : "des";
+                c = ViewBag.Dir;
+            }
+
+            <th>
+                <a data-ajax="true"
+                   data-ajax-update="#target"
+                   data-ajax-loading="#loader"
+                   href="?jobId=@ViewBag.JobID&status=@ViewBag.Status&name=@ViewBag.Name&sort=@f&dir=@d" class="@c">@f</a>
+            </th>
+        }
+        <th>Applied</th>
+        <th></th>
+    </tr>
+
+    @foreach (var a in Model)
+    {
+        <tr class="@(a.IsWaiting ? "waiting" : "")" data-checkable>
+            <td><input type="checkbox" name="ids" form="bulk" value="@a.ApplicationID"></td>
+            <td>@a.Name</td>
+            <td>@a.JobTitle</td>
+            <td>@a.YearOfExperience yr(s)</td>
+            <td>
+                @a.Status
+                @if (a.IsWaiting)
+                {
+                    <br><span class="badge warn">Waiting @a.WaitingDays days</span>
+                }
+            </td>
+            <td>@a.ApplicationDate.ToString("dd/MM/yyyy")</td>
+            <td>
+                <button data-get="/ApplicantDashboard/Details/@a.ApplicationID">Evaluate</button>
+                <button data-post="/ApplicantDashboard/UpdateStatus/@a.ApplicationID?status=Hired">Hire</button>
+                <button data-post="/ApplicantDashboard/UpdateStatus/@a.ApplicationID?status=Rejected">Reject</button>
+                @if (a.ResumeFile != null)
+                {
+                    <button data-get="/ApplicantDashboard/Resume?file=@a.ResumeFile">Resume</button>
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat    = "First";
+    options.LinkToLastPageFormat     = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat     = "Next";
+
+    var ajaxOptions = new AjaxOptions
+    {
+        HttpMethod       = "get",
+        UpdateTargetId   = "target", // NO NEED #
+        LoadingElementId = "#loader",
+    };
+}
+
+@Html.PagedListPager(
+    Model,
+    p => Url.Action(null, new
+    {
+        jobId = ViewBag.JobID, status = ViewBag.Status, name = ViewBag.Name,
+        sort = ViewBag.Sort, dir = ViewBag.Dir,
+        page = p
+    }),
+    PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+)

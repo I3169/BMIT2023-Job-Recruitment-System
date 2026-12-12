@@ -1,0 +1,2 @@
+C101	technova	hr@technova.com	dummy-hash	TechNova Sdn Bhd	0312345678	Active	2026-12-01 09:00:00	default.png	Company	Software company	https://technova.example	I101
+C102	primebank	hr@primebank.com	dummy-hash	PrimeBank Berhad	0387654321	Active	2026-12-01 09:00:00	default.png	Company	Retail bank	https://primebank.example	I102
