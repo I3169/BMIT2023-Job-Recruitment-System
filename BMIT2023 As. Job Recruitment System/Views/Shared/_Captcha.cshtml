@@ -1,0 +1,10 @@
+﻿<div>
+    <label for="CaptchaInput">Type the characters shown</label><br />
+    <img id="captchaImage" src="@Url.Action("Image", "Captcha")" alt="CAPTCHA" width="260" height="70" />
+    <button type="button"
+            onclick="document.getElementById('captchaImage').src = '@Url.Action("Image", "Captcha")?t=' + Date.now();">
+        New code
+    </button><br />
+    <input type="text" id="CaptchaInput" name="CaptchaInput" autocomplete="off" required />
+</div>
+<p></p>

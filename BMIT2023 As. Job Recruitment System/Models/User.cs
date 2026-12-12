@@ -24,4 +24,25 @@ public class User
 
     //latest announcement 
     public DateTime? LastSeenAnnouncementAt { get; set; }
+
+    // ----- Module 1: Security & Authentication -----
+    [Phone, MaxLength(30)]
+    public string? Phone { get; set; }
+
+    // empty for sample users, so they cannot log in until a password is set
+    public string PasswordHash { get; set; } = "";
+
+    // email verification (OTP)
+    public bool EmailVerified { get; set; }
+    public string? OtpCodeHash { get; set; }
+    public DateTime? OtpExpiry { get; set; }
+    public int FailedOtpAttempts { get; set; }
+
+    // login blocking
+    public int FailedLoginAttempts { get; set; }
+    public DateTime? LockoutEnd { get; set; }
+
+    // password reset
+    public string? PasswordResetTokenHash { get; set; }
+    public DateTime? PasswordResetExpiry { get; set; }
 }
