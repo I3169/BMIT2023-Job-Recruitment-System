@@ -9,43 +9,39 @@ public class PaymentTransaction
     [Key]
     public Guid PaymentID { get; set; } = Guid.NewGuid();
 
-    [Required, MaxLength(20)]
-    public string OwnerUserID { get; set; } = "";
-
-    [Required, MaxLength(20)]
+    // Foreign Keys
+    [MaxLength(20)]
     public string CompanyID { get; set; } = "";
 
-    [Required, MaxLength(100)]
-    public string CompanyName { get; set; } = "";
-
-    [Required, MaxLength(3)]
+    [MaxLength(3)]
     public string PlanID { get; set; } = "";
 
-    [Required, MaxLength(100)]
-    public string PlanName { get; set; } = "";
-
+    // Payment Information
     [Precision(12, 2)]
     public decimal Amount { get; set; }
 
-    // Historical P03 purchases only. Keep these fields for old payment records.
-    // New Checkout Sessions are limited to P01 and P02.
-    public int SlotQuantity { get; set; }
-    public Guid? SlotSubscriptionID { get; set; }
-    public Guid? RenewalOfSubscriptionID { get; set; }
-
-    [Required, MaxLength(20)]
+    [MaxLength(20)]
     public string Status { get; set; } = "Pending";
 
+    // Stripe Information
     [MaxLength(255)]
     public string? StripeSessionID { get; set; }
 
     [MaxLength(255)]
     public string? StripePaymentIntentID { get; set; }
 
+    // Payment Timestamps
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+
     public DateTime? PaidAtUtc { get; set; }
+
     public DateTime? FulfilledAtUtc { get; set; }
 
-    // Null until the confirmation email is successfully sent.
     public DateTime? ReceiptEmailSentAtUtc { get; set; }
+
+    public Company Company { get; set; } = null!;
+
+    public SubscriptionPlan Plan { get; set; } = null!;
+
+    public Subscription? Subscription { get; set; }
 }

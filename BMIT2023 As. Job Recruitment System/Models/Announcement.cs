@@ -16,4 +16,6 @@ public class Announcement
     public DateTime CreatedAt { get; set; }
 
     public bool IsDeleted { get; set; }
+
+    public List<AnnouncementRead> AnnouncementReads { get; set; } = [];
 }

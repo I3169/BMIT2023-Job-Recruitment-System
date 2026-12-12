@@ -2,8 +2,8 @@
 
 public class SubscriptionStatusVM
 {
-    public EmployerSubscription? Current { get; set; }
-    public EmployerSubscription? Scheduled { get; set; }
+    public Subscription? Current { get; set; }
+    public Subscription? Scheduled { get; set; }
     public int? DaysUntilExpiry { get; set; }
     public DateTime? LastExpiredAtUtc { get; set; }
 }

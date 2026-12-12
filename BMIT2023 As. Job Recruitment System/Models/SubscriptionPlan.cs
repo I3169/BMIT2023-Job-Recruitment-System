@@ -17,4 +17,6 @@ public class SubscriptionPlan
     public int DurationMonths { get; set; }
 
     public int JobPostingLimit { get; set; }
+
+    public List<PaymentTransaction> PaymentTransactions { get; set; } = [];
 }
