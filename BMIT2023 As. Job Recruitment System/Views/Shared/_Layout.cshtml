@@ -107,22 +107,19 @@
                         {
                             <span class="username">@(User.Identity?.Name ?? "Account")</span>
 
-                            @* Replace TestLogin with Account/Logout when Module 1 is ready. *@
-                            @if (isDevelopment)
-                            {
-                                <form asp-controller="TestLogin" asp-action="Logout" method="post" asp-antiforgery="true">
-                                    <button type="submit" class="sign-button">Sign out</button>
-                                </form>
-                            }
-                        }
-                        else if (isDevelopment)
-                        {
-                            <a class="sign-button" asp-controller="TestLogin" asp-action="Index">Sign in</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                                <button type="submit" class="sign-button">Sign out</button>
+                            </form>
                         }
                         else
                         {
-                            @* Account/Login is pending your teammate's authentication module. *@
+                            <a asp-controller="Account" asp-action="Register">Register</a>
                             <a class="sign-button" asp-controller="Account" asp-action="Login">Sign in</a>
+
+                            @if (isDevelopment)
+                            {
+                                <a asp-controller="TestLogin" asp-action="Index">Test login</a>
+                            }
                         }
                     </div>
                 </div>

@@ -1,0 +1,44 @@
+﻿@model RegisterVM
+@{ ViewBag.Title = "Register"; }
+
+<form asp-action="Register" method="post" class="form">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <label asp-for="Role">I am a</label>
+    <select asp-for="Role">
+        <option value="JobSeeker">Job seeker</option>
+        <option value="Employer">Employer</option>
+    </select>
+    <span asp-validation-for="Role"></span>
+
+    <label asp-for="Name"></label>
+    <input asp-for="Name" />
+    <span asp-validation-for="Name"></span>
+
+    <label asp-for="CompanyName"></label>
+    <input asp-for="CompanyName" placeholder="Employers only" />
+    <span asp-validation-for="CompanyName"></span>
+
+    <label asp-for="Email"></label>
+    <input asp-for="Email" />
+    <span asp-validation-for="Email"></span>
+
+    <label asp-for="Phone"></label>
+    <input asp-for="Phone" type="text" />
+    <span asp-validation-for="Phone"></span>
+
+    <label asp-for="Password"></label>
+    <input asp-for="Password" autocomplete="new-password" />
+    <span asp-validation-for="Password"></span>
+
+    <label asp-for="ConfirmPassword"></label>
+    <input asp-for="ConfirmPassword" autocomplete="new-password" />
+    <span asp-validation-for="ConfirmPassword"></span>
+
+    <section>
+        <partial name="_Captcha" />
+        <button>Register</button>
+    </section>
+</form>
+
+<p>Already have an account? <a asp-action="Login">Log in</a></p>

@@ -1,0 +1,23 @@
+﻿@model VerifyOtpVM
+@{ ViewBag.Title = "Verify your email"; }
+
+<p>We sent a 6-digit code to <strong>@Model.Email</strong>.</p>
+
+<form asp-action="VerifyEmail" method="post" class="form">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <input type="hidden" asp-for="Email" />
+
+    <label asp-for="Code"></label>
+    <input asp-for="Code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+    <span asp-validation-for="Code"></span>
+
+    <section>
+        <button>Verify</button>
+    </section>
+</form>
+
+<form asp-action="ResendOtp" method="post">
+    <input type="hidden" name="email" value="@Model.Email" />
+    <button>Resend code</button>
+</form>

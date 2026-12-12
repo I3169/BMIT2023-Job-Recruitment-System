@@ -1,0 +1,27 @@
+﻿@model LoginVM
+@{ ViewBag.Title = "Login"; }
+
+<form asp-action="Login" method="post" class="form">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <label asp-for="EmailOrUserID"></label>
+    <input asp-for="EmailOrUserID" autocomplete="username" />
+    <span asp-validation-for="EmailOrUserID"></span>
+
+    <label asp-for="Password"></label>
+    <input asp-for="Password" autocomplete="current-password" />
+    <span asp-validation-for="Password"></span>
+
+    <label asp-for="RememberMe"></label>
+    <input asp-for="RememberMe" />
+    <span asp-validation-for="RememberMe"></span>
+
+    <section>
+        <partial name="_Captcha" />
+        <button>Log in</button>
+    </section>
+</form>
+
+<p><a asp-action="ForgotPassword">Forgot password?</a> | <a asp-action="Register">Create an account</a></p>
