@@ -1,0 +1,64 @@
+﻿@using X.PagedList.Mvc.Core
+@model HistoryInfo
+
+@foreach (var item in Model.Applications)
+{
+    <div class="history-card">
+
+        <!-- Left: Image -->
+        <div class="card-image">
+            <img src="/images/placeholder.jpg" width="50" height="50" />
+        </div>
+
+        <!-- Middle: Information -->
+        <div class="card-content">
+            <h4>@item.Job.Title</h4>
+            <p>@item.Job.Company.CompanyName</p>
+
+            <p>@item.Job.Description</p>
+        </div>
+
+        <!-- Right: Specific element -->
+        <div class="card-action">
+            <span>@item.Date.ToString("dd/MM/yyyy")</span>
+            <span class="@(
+                  item.Status switch
+                  {
+                      "Rejected" => "status-rejected",
+                      "Under Review" => "status-review",
+                      "Shortlisted" => "status-shortlisted",
+                      _ => "status-default"
+                  })">
+                  @item.Status
+            </span>
+        </div>
+
+    </div>
+
+}
+
+@if (Model.Applications.Count == 0)
+{
+    <p>No record found.</p>
+}
+
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat = "First";
+    options.LinkToLastPageFormat = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat = "Next";
+
+    var ajaxOptions = new AjaxOptions
+    {
+        HttpMethod = "get",
+        UpdateTargetId = "target",
+        LoadingElementId = "#loader",
+    };
+}
+
+@Html.PagedListPager(
+    Model.Applications,
+    p => $"?page={p}",
+    PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+)

@@ -1,0 +1,41 @@
+﻿@model IndustryUsage
+@{
+	ViewBag.Title = "Industry Details";
+}
+@section head {
+	<link href="/css/label.css" rel="stylesheet" />
+	<link href="/css/apply.css" rel="stylesheet" />
+}
+
+<form asp-controller="Label" asp-action="IndustryUpdate" method="post">
+	<div class="form-grid">
+		<div class="field">
+			<label asp-for="Id">ID:</label>
+			<input asp-for="Id" readonly><br><br>
+		</div>
+		<div class="field">
+			<label asp-for="Name">Name:</label>
+			<input asp-for="Name"><br><br>
+		</div>
+		<div class="field">
+			<label asp-for="Description">Description:</label><br>
+			<textarea asp-for="Description" rows="4" cols="40"></textarea><br><br>
+		</div>
+	</div>
+
+	<button type="submit">Commit Change</button>
+	<button type="reset">Reset</button>
+</form><br>
+
+<form data-ajax="true" data-ajax-update="#target">
+	<input type="hidden" name="id" value="@Model.Id" />
+
+	<input type="search" name="name" autofocus data-trim />
+
+	<button>Search</button>
+	<button type="submit" form="deletion-form">Remove</button>
+</form><br />
+
+<div id="target">
+	<partial name="_IndustryCompanyTable" />
+</div>

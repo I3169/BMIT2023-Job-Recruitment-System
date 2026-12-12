@@ -1,0 +1,72 @@
+﻿@model HistoryInfo
+@{
+	ViewBag.Title = "Application History";
+}
+@section head {
+	<link href="/css/apply.css" rel="stylesheet" />
+}
+@section foot {
+	<script src="~/js/applicationLabel.js"></script>
+}
+
+<form asp-controller="Application" asp-action="History" method="post" data-ajax="true" data-ajax-update="#target">
+	<div class="form-grid-dense">
+		<div class="field">
+			<label asp-for="FilterInfo.JobTitle">Job Title:</label>
+			<input asp-for="FilterInfo.JobTitle"><br><br>
+		</div>
+
+		<div class="field">
+			<label asp-for="FilterInfo.CompanyName">Company Name:</label>
+			<input asp-for="FilterInfo.CompanyName"><br><br>
+		</div>
+
+		<div class="field">
+			<label asp-for="FilterInfo.Before">Date Range: </label>
+			<input type="date" asp-for="FilterInfo.Before">
+			<span> - </span>
+			<input type="date" asp-for="FilterInfo.After"><br><br>
+		</div>
+
+		<div class="field">
+			<label asp-for="FilterInfo.Status">Status:</label>
+			<select asp-for="FilterInfo.Status">
+				<option value="">Any</option>
+				<option value="Submitted">Submitted</option>
+				<option value="Under Review">Under Review</option>
+				<option value="Interview">Interview</option>
+				<option value="Hired">Hired</option>
+			</select><br /><br />
+		</div>
+
+		<div class="field">
+			<label asp-for="FilterInfo.Sort">Sort with:</label>
+			<select asp-for="FilterInfo.Sort">
+				<option value="Date">Date</option>
+				<option value="Job Title">Job Title</option>
+				<option value="Company Name">Company Name</option>
+			</select>
+		</div>
+
+		<div class="field">
+			<label asp-for="FilterInfo.Dir">Direction:</label>
+			<div class="radio-field">
+				<input id="des" type="radio" asp-for="FilterInfo.Dir" value="des" checked />
+				<label for="des">Descending</label>
+				<input id="asc" type="radio" asp-for="FilterInfo.Dir" value="asc" />
+				<label for="asc">Ascending</label><br /><br />
+			</div>
+		</div>
+		<div class="field">
+
+		</div>
+	</div>
+
+	<button type="submit">Filter</button>
+	<button type="reset">Reset</button>
+</form>
+<br>
+
+<div id="target">
+	<partial name="_HistoryCards">
+</div>

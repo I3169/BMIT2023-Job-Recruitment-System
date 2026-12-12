@@ -1,0 +1,354 @@
+﻿/* JobPls shared styles */
+* {
+    box-sizing: border-box;
+}
+
+body, input, select, textarea, button {
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    height: auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #F8FAFC;
+    color: #334155;
+    font-size: 15px;
+}
+
+/* Header */
+.site-header {
+    display: block;
+    padding: 0;
+    background: #0F172A;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+    padding: 0 24px;
+}
+
+.navbar {
+    display: block;
+    padding: 0;
+    background: #0F172A;
+}
+
+    .navbar .container {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        min-height: 66px;
+    }
+
+    .navbar a {
+        background: transparent;
+        color: #CBD5E1;
+        text-decoration: none;
+    }
+
+        .navbar a:hover, .navbar a.active {
+            color: #FFFFFF;
+        }
+
+    .navbar .logo {
+        color: #FFFFFF;
+        font-size: 23px;
+        font-weight: 700;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+
+.logo span {
+    color: #60A5FA;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 16px;
+    min-width: 0;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+    .nav-links a {
+        padding: 9px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: #1E293B;
+        }
+
+.unread {
+    display: inline-block;
+    height: 7px;
+    width: 7px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: #FCA5A5;
+    vertical-align: middle;
+}
+
+.screen-reader {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+    .account form {
+        margin: 0;
+    }
+
+.username {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+.navbar .sign-button {
+    display: inline-block;
+    padding: 7px 12px;
+    background: transparent;
+    color: #FFFFFF;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+    .navbar .sign-button:hover {
+        background: #1E293B;
+    }
+
+/* Page content */
+main.page {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 24px 60px;
+}
+
+.page h1 {
+    margin: 0 0 24px;
+    color: #0F172A;
+    font-size: 27px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.page h2, .page h3 {
+    color: #0F172A;
+}
+
+.notice {
+    padding: 12px 15px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 3px solid #2563EB;
+    border-radius: 6px;
+}
+
+/* Common forms and buttons */
+.page input[type="text"], .page input[type="search"], .page input[type="email"],
+.page input[type="number"], .page input[type="password"], .page input[type="date"],
+.page select, .page textarea {
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #334155;
+}
+
+.page button, .page input[type="submit"], .page .btn-primary {
+    padding: 8px 14px;
+    border: 1px solid #2563EB;
+    border-radius: 6px;
+    background: #2563EB;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+    .page button:hover, .page input[type="submit"]:hover, .page .btn-primary:hover {
+        background: #1D4ED8;
+    }
+
+    .page input:focus-visible, .page select:focus-visible,
+    .page textarea:focus-visible, .page button:focus-visible,
+    .navbar a:focus-visible, .navbar button:focus-visible {
+        outline: 2px solid #2563EB;
+        outline-offset: 2px;
+    }
+
+/* Tables used by the current modules */
+.page .table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF;
+}
+
+    .page .table th, .page .table td {
+        padding: 10px 12px;
+        border: 1px solid #E2E8F0;
+        text-align: left;
+    }
+
+    .page .table th {
+        background: #F1F5F9;
+        color: #0F172A;
+    }
+
+    .page .table tbody tr:hover td {
+        background: #F8FAFC;
+    }
+
+    .page .table tr:has(input:checked) td {
+        background: #EFF6FF;
+    }
+
+.status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #CCFBF1;
+    color: #0D9488;
+    font-size: 12px;
+}
+
+/* Footer */
+.footer {
+    display: block;
+    padding: 24px 0 15px;
+    border-top: 1px solid #E2E8F0;
+    background: #FFFFFF;
+}
+
+.footer-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.footer .footer-logo {
+    color: #0F172A;
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.footer p {
+    color: #64748B;
+    font-size: 13px;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 12px 20px;
+}
+
+    .footer-links a {
+        color: #334155;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+        .footer-links a:hover {
+            color: #2563EB;
+        }
+
+.footer .copyright {
+    margin: 20px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid #E2E8F0;
+    font-size: 12px;
+}
+
+@media (max-width: 1050px) {
+    .navbar .container {
+        flex-wrap: wrap;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .nav-menu {
+        width: 100%;
+        flex: 0 0 100%;
+        flex-wrap: wrap;
+        padding-top: 8px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+    }
+
+    .account {
+        margin-top: 8px;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .nav-links a {
+        padding: 8px;
+        white-space: normal;
+    }
+
+    main.page {
+        padding: 24px 16px 40px;
+    }
+
+    .footer-top {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    .site-header, .footer {
+        display: none !important;
+    }
+
+    body {
+        background: #FFFFFF;
+    }
+
+    main.page {
+        max-width: none;
+        padding: 0;
+    }
+}

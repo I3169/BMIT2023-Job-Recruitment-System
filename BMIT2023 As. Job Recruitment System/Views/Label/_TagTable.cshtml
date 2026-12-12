@@ -1,0 +1,63 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<TagRecords>
+@{
+    string[] fields = ["Id", "Name", "Appearance in job"];
+}
+
+<form id="deletion-form" asp-controller="Label" asp-action="TagDelete" method="post">
+	<table>
+		<tr>
+			<th></th>
+			@foreach (var f in fields)
+			{
+				string d = "asc";
+				string c = "";
+
+				if (f == ViewBag.Sort)
+				{
+					d = ViewBag.Dir == "des" ? "asc" : "des";
+					c = ViewBag.Dir;
+				}
+
+				<th>
+					<a data-ajax="true"
+					   data-ajax-update="#target"
+					   data-ajax-loading="#loader"
+					   href="?name=@ViewBag.Name&sort=@f&dir=@d" class="@c">@f</a>
+				</th>
+			}
+		</tr>
+
+		@foreach (var tag in Model)
+		{
+			<tr>
+				<td><input type="checkbox" name="selectedIds" value="@tag.Id" /></td>
+				<td>@tag.Id</td>
+				<td data-get="/Label/TagDetails?id=@tag.Id">@tag.Name</td>
+				<td>@tag.AppearanceCount</td>
+			</tr>
+		}
+	</table>
+</form>
+
+@{
+	var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+	options.LinkToFirstPageFormat = "First";
+	options.LinkToLastPageFormat = "Last";
+	options.LinkToPreviousPageFormat = "Previous";
+	options.LinkToNextPageFormat = "Next";
+
+	var ajaxOptions = new AjaxOptions
+	{
+		HttpMethod = "get",
+		UpdateTargetId = "target",
+		LoadingElementId = "#loader",
+	};
+}
+
+@Html.PagedListPager(
+	Model,
+	p => $"?name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}",
+	PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+)

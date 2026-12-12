@@ -1,0 +1,328 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace BMIT2023_As._Job_Recruitment_System.Models;
+
+#nullable disable warnings
+
+public class DB(DbContextOptions options) : DbContext(options)
+{
+    public DbSet<User> Users { get; set; }
+    public DbSet<JobSeeker> JobSeekers { get; set; }
+    public DbSet<Company> Companies { get; set; }
+    public DbSet<BranchContact> BranchContacts { get; set; }
+    public DbSet<Address> Addresses { get; set; }
+    public DbSet<Education> Educations { get; set; }
+    public DbSet<Employment> Employments { get; set; }
+    public DbSet<Industry> Industries { get; set; }
+    public DbSet<Tag> Tags { get; set; }
+    public DbSet<Job> Jobs { get; set; }
+    public DbSet<SavedJob> SavedJobs { get; set; }
+    public DbSet<Announcement> Announcements { get; set; }
+    public DbSet<AnnouncementRead> AnnouncementRead { get; set; }
+    public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }
+    public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
+    public DbSet<Subscription> Subscriptions { get; set; }
+    public DbSet<JobApplication> JobApplications { get; set; }
+    public DbSet<ApplicationDocument> ApplicationDocuments { get; set; }
+    public DbSet<InterviewSlot> InterviewSlots { get; set; }
+    public DbSet<Interview> Interviews { get; set; }
+}
+
+public class User
+{
+    [Key]
+    public string Id { get; set; }
+
+    public string Username { get; set; }
+    public string Email { get; set; }
+    public string PasswordHash { get; set; }
+    public string Phone { get; set; }
+    public string AccountStatus { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string ProfilePhoto { get; set; }
+    public string Role { get; set; }
+    public bool IsBlocked { get; set; }
+
+    public Company Company { get; set; }
+    public List<Tag> Tag { get; set; } = [];
+    public List<PaymentTransaction> PaymentTransaction { get; set; } = [];
+    public List<AnnouncementRead> AnnouncementRead { get; set; } = [];
+}
+
+public class JobSeeker : User
+{
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public DateTime DateOfBirth { get; set; }
+    public string Gender { get; set; }
+    public string Location { get; set; }
+    [Precision(10, 2)]
+    public decimal PreferredSalary { get; set; }
+    [ForeignKey("Address")]
+    public string AddressId { get; set; }
+
+    public Address Address { get; set; }
+    public List<Education> Education { get; set; } = [];
+    public List<Employment> Experience { get; set; } = [];
+}
+
+public class Company : User
+{
+    public string CompanyName { get; set; }
+    public string Description { get; set; }
+    public string Website { get; set; }
+    [ForeignKey("Industry")]
+    public string IndustryId { get; set; }
+
+    public Industry Industry { get; set; }
+    public List<Address> Address { get; set; } = [];
+    public List<BranchContact> BranchContact { get; set; } = [];
+    public List<User> User { get; set; } = [];
+    public List<Subscription> Subscription { get; set; } = [];
+}
+
+[PrimaryKey("CompanyId", "AddressId")]
+public class BranchContact
+{
+    [ForeignKey("Company")]
+    public string CompanyId { get; set; }
+    [ForeignKey("Address")]
+    public string AddressId { get; set; }
+    public string Email { get; set; }
+    public string Phone { get; set; }
+}
+
+public class Address
+{
+    [Key]
+    public string Id { get; set; }
+    public string Country { get; set; }
+    public string Address1 { get; set; }
+    public string City { get; set; }
+    public string Locality { get; set; }
+    public string FirstLevelDivision { get; set; }
+    public string PostalCode { get; set; }
+}
+
+public class Education
+{
+    [Key]
+    public string Id { get; set; }
+    public string Institution { get; set; }
+    public string Qualification { get; set; }
+    public string FieldOfStudy { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+    [ForeignKey("JobSeeker")]
+    public string JobSeekerId { get; set; }
+}
+
+public class Employment
+{
+    [Key]
+    public string Id { get; set; }
+    public string CompanyName { get; set; }
+    public string Position { get; set; }
+    public string Description { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+
+    [ForeignKey("JobSeeker")]
+    public string JobSeekerId { get; set; }
+}
+
+public class Industry
+{
+    [Key]
+    public string Id { get; set; }
+    public string Name { get; set; }
+    public string Description { get; set; }
+
+    public List<Company> Company { get; set; } = [];
+}
+
+public class Tag
+{
+    [Key]
+    public string Id { get; set; }
+    public string Name { get; set; }
+    public string Description { get; set; }
+
+    public List<Job> Job { get; set; } = [];
+    public List<JobSeeker> JobSeeker { get; set; } = [];
+}
+
+public class Job
+{
+    [Key]
+    public string Id { get; set; }
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public string Requirements { get; set; }
+    [Precision(10, 2)]
+    public decimal SalaryMin { get; set; }
+    [Precision(10, 2)]
+    public decimal SalaryMax { get; set; }
+    public string Status { get; set; }
+    public DateTime PostedDate { get; set; }
+    public DateTime ExpiryDate { get; set; }
+    public int ViewCount { get; set; }
+    public int Vacancies { get; set; }
+    public string Location { get; set; }
+    public string JobType { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    [ForeignKey("Company")]
+    public string CompanyId { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Company Company { get; set; }
+    public List<Tag> Tag { get; set; } = [];
+}
+
+[PrimaryKey("UserId", "JobId")]
+public class SavedJob
+{
+    [ForeignKey("JobSeeker")]
+    public string UserId { get; set; }
+    [ForeignKey("Job")]
+    public string JobId { get; set; }
+    public DateTime SavedDate { get; set; }
+}
+
+public class Announcement
+{
+    [Key]
+    public string Id { get; set; }
+    public string Title { get; set; }
+    public string Content { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public bool IsDeleted { get; set; }
+
+    public List<AnnouncementRead> AnnouncementRead { get; set; } = [];
+}
+
+[PrimaryKey("UserId", "AnnouncementId")]
+public class AnnouncementRead
+{
+    [ForeignKey("User")]
+    public string UserId { get; set; }
+    [ForeignKey("Announcement")]
+    public string AnnouncementId { get; set; }
+    public DateTime ReadAtUtc { get; set; }
+
+    public User User { get; set; }
+    public Announcement Announcement { get; set; }
+}
+
+public class SubscriptionPlan
+{
+    [Key]
+    public string Id { get; set; }
+    public string Name { get; set; }
+    [Precision(10, 2)]
+    public decimal Price { get; set; }
+    public int DurationMonths { get; set; }
+    public int JobPostingLimit { get; set; }
+
+    public List<PaymentTransaction> PaymentTransaction { get; set; } = [];
+}
+
+public class PaymentTransaction
+{
+    [Key]
+    public string Id { get; set; }
+    [Precision(10, 2)]
+    public decimal Amount { get; set; }
+    public string Status { get; set; }
+    public string StripeSessiond { get; set; }
+    public string StripePaymentIntentId { get; set; }
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime? PaidAtUtc { get; set; }
+    public DateTime? FulfilledAtUtc { get; set; }
+    public DateTime? ReceiptEmailSentAtUtc { get; set; }
+
+    [ForeignKey("Company")]
+    public string CompanyId { get; set; }
+    [ForeignKey("SubscriptionPlan")]
+    public string PlanId { get; set; }
+
+    public Company Company { get; set; }
+    public SubscriptionPlan SubscriptionPlan { get; set; }
+    public Subscription Subscription { get; set; }
+}
+
+public class Subscription
+{
+    [Key]
+    public string Id { get; set; }
+    public DateTime StartAtUtc { get; set; }
+    public DateTime EndAtUtc { get; set; }
+    public DateTime? ExpiryReminderSentAtUtc { get; set; }
+    public DateTime? ExpiryNoticeSentAtUtc { get; set; }
+    [ForeignKey("PaymentTransaction")]
+    public string PaymentId { get; set; }
+
+    public PaymentTransaction PaymentTransaction { get; set; }
+}
+
+public class JobApplication
+{
+    [Key]
+    public string Id { get; set; }
+    public DateTime Date { get; set; }
+    public string Status { get; set; }
+    public int YearsOfExperience { get; set; }
+    public string HighestEducation { get; set; }
+    [Precision(10, 2)]
+    public decimal ExpectedSalary { get; set; }
+    public string Remarks { get; set; }
+    [ForeignKey("JobSeeker")]
+    public string UserId { get; set; }
+    [ForeignKey("Job")]
+    public string JobId { get; set; }
+
+    public JobSeeker JobSeeker { get; set; }
+
+    public Job Job { get; set; }
+}
+
+public class ApplicationDocument
+{
+    [Key]
+    public string Id { get; set; }
+    public string DocumentName { get; set; }
+    public string DocumentType { get; set; }
+    public string FilePath { get; set; }
+    public DateTime UploadedDate { get; set; }
+    [ForeignKey("JobApplication")]
+    public string ApplicationId { get; set; }
+}
+
+public class InterviewSlot
+{
+    [Key]
+    public string SlotId { get; set; }
+    public DateTime StartDateTime { get; set; }
+    public DateTime EndDateTime { get; set; }
+    public string InterviewType { get; set; }
+    public string Location { get; set; }
+    public string MeetingLink { get; set; }
+    public string Status { get; set; }
+    [ForeignKey("Company")]
+    public string CompanyId { get; set; }
+}
+
+public class Interview
+{
+    [Key]
+    public string InterviewId { get; set; }
+    public string Status { get; set; }
+    public DateTime BookedAt { get; set; }
+    [ForeignKey("JobApplication")]
+    public string ApplicationId { get; set; }
+    [ForeignKey("Slot")]
+    public string SlotId { get; set; }
+}
