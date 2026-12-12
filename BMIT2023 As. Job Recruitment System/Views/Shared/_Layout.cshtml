@@ -1,14 +1,22 @@
 ﻿@using System.Security.Claims
 @using BMIT2023_As._Job_Recruitment_System.Models
 @inject DB db
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 
 @{
-    bool hasNewAnnouncements = false;
+    var loggedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var isEmployer = User.IsInRole("Employer");
+    var isJobSeeker = User.IsInRole("JobSeeker");
+    var isDevelopment = Environment.EnvironmentName == "Development";
+    var page = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var title = ViewBag.Title as string;
 
-    if (User.Identity?.IsAuthenticated == true &&
-        ViewData["AnnouncementListOpened"] is not true)
+    // Keep the existing announcement notification check.
+    bool hasNewAnnouncements = false;
+    if (loggedIn && ViewData["AnnouncementListOpened"] is not true)
     {
-        // Per-user read state; a shared browser cookie is not sufficient.
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!string.IsNullOrWhiteSpace(userId))
         {
@@ -27,72 +35,138 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title</title>
-    <link rel="stylesheet" href="/css/pager.css">
-    <link rel="stylesheet" href="/css/app.css">
-    @RenderSection("head", false)
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(string.IsNullOrWhiteSpace(title) ? "JobPls" : title + " | JobPls")</title>
+    <link rel="stylesheet" href="~/css/pager.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @RenderSection("head", required: false)
 </head>
 <body>
-    <div class="info">@TempData["Info"]</div>
-    <nav>
-        <b>Job Search</b>
-        <a href="/JobSearch/Index">Search</a>
-        <a href="/JobSearch/Recommended">Recommended</a>
-        <a href="/JobSearch/Saved">Saved</a>
-        <b>Applicants</b>
-        <a href="/ApplicantDashboard/Index">Dashboard</a>
-        <a href="/ApplicantDashboard/Vacancies">Vacancies</a>
-        <b>Subscription</b>
-        <a href="/Subscription/Plans">Plans</a>
+    <header class="site-header">
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="container">
+                <a class="logo" asp-controller="Home" asp-action="Index">JobPls<span>.</span></a>
 
-        @if (User.IsInRole("Admin"))//or a specify user id
+                <div class="nav-menu">
+                    <div class="nav-links">
+                        <a class="@(page == "Home" ? "active" : "")"
+                           asp-controller="Home" asp-action="Index">Home</a>
+
+                        @if (!loggedIn || isJobSeeker)
+                        {
+                            <a class="@(page == "JobSearch" && action == "Index" ? "active" : "")"
+                               asp-controller="JobSearch" asp-action="Index">Find Jobs</a>
+                        }
+
+                        @if (isJobSeeker)
+                        {
+                            <a asp-controller="JobSearch" asp-action="Saved">Saved Jobs</a>
+                            <a asp-controller="JobSearch" asp-action="Recommended">Recommended</a>
+                        }
+
+                        @if (isEmployer)
+                        {
+                            <a asp-controller="JobPosting" asp-action="Index">Job Postings</a>
+                            <a asp-controller="ApplicantDashboard" asp-action="Index">Applicants</a>
+                            <a class="@(page == "Subscription" || page == "Payment" ? "active" : "")"
+                               asp-controller="Subscription" asp-action="MySubscription">My Subscription</a>
+                        }
+
+                        @if (isAdmin)
+                        {
+                            <a class="@(page == "AdminDashboard" ? "active" : "")"
+                               asp-controller="AdminDashboard" asp-action="Index">Dashboard</a>
+                            <a class="@(page == "AdminUser" ? "active" : "")"
+                               asp-controller="AdminUser" asp-action="Index">Users</a>
+                            <a class="@(page == "Announcement" ? "active" : "")"
+                               asp-controller="Announcement" asp-action="Index">Manage Announcements</a>
+                            <a class="@(page == "SubscriptionPlan" ? "active" : "")"
+                               asp-controller="SubscriptionPlan" asp-action="Index">Manage Plans</a>
+                        }
+
+                        @if (!loggedIn)
+                        {
+                            <a asp-controller="Subscription" asp-action="Plans">Plans</a>
+                        }
+
+                        <a class="@(page == "PublicAnnouncement" ? "active" : "")"
+                           asp-controller="PublicAnnouncement" asp-action="List">
+                            Announcements
+                            @if (hasNewAnnouncements)
+                            {
+                                <span class="unread" title="New announcements"></span>
+                                <span class="screen-reader">New announcements available</span>
+                            }
+                        </a>
+                    </div>
+
+                    <div class="account">
+                        @if (loggedIn)
+                        {
+                            <span class="username">@(User.Identity?.Name ?? "Account")</span>
+
+                            @* Replace TestLogin with Account/Logout when Module 1 is ready. *@
+                            @if (isDevelopment)
+                            {
+                                <form asp-controller="TestLogin" asp-action="Logout" method="post" asp-antiforgery="true">
+                                    <button type="submit" class="sign-button">Sign out</button>
+                                </form>
+                            }
+                        }
+                        else if (isDevelopment)
+                        {
+                            <a class="sign-button" asp-controller="TestLogin" asp-action="Index">Sign in</a>
+                        }
+                        else
+                        {
+                            @* Account/Login is pending your teammate's authentication module. *@
+                            <a class="sign-button" asp-controller="Account" asp-action="Login">Sign in</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page">
+        @if (TempData["Info"] is string message && !string.IsNullOrWhiteSpace(message))
         {
-            <a asp-controller="AdminDashboard" asp-action="Index">
-                Admin Dashboard
-            </a>
-            <a asp-controller="AdminUser" asp-action="Index">
-                Manage Users
-            </a>
-            <a asp-controller="Announcement" asp-action="Index">
-                Manage Announcements
-            </a>
-            <a asp-controller="SubscriptionPlan" asp-action="Index">
-                Manage Plans
-            </a>
+            <p class="notice" role="status">@message</p>
         }
 
-        <a asp-controller="PublicAnnouncement"
-           asp-action="List">
+        @* Existing Views use this title. A redesigned View can hide it if needed. *@
+        @if (ViewData["HidePageTitle"] is not true && !string.IsNullOrWhiteSpace(title))
+        {
+            <h1>@title</h1>
+        }
 
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <span aria-hidden="true">🔔</span>
-            }
-
-            Announcements
-
-            @if (hasNewAnnouncements)
-            {
-                <span style="color:red"
-                      title="New announcements">●</span>
-            }
-        </a>
-
-        <div></div>
-    </nav>
-
-    <main>
-        <h1>@ViewBag.Title</h1>
         @RenderBody()
     </main>
 
-    <script src="/js/jquery.min.js"></script>
-    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
-    <script src="/js/jquery.validate.min.js"></script>
-    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
-    <script src="/js/app.js"></script>
-    @RenderSection("foot", false)
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div>
+                    <a class="footer-logo" asp-controller="Home" asp-action="Index">JobPls</a>
+                    <p>Jobs and recruitment in Malaysia.</p>
+                </div>
+                <div class="footer-links">
+                    <a asp-controller="JobSearch" asp-action="Index">Find Jobs</a>
+                    <a asp-controller="Subscription" asp-action="Plans">Subscription Plans</a>
+                    <a asp-controller="PublicAnnouncement" asp-action="List">Announcements</a>
+                </div>
+            </div>
+            <p class="copyright">&copy; @DateTime.Now.Year JobPls</p>
+        </div>
+    </footer>
+
+    <script src="~/js/jquery.min.js" asp-append-version="true"></script>
+    <script src="~/js/jquery.unobtrusive-ajax.min.js" asp-append-version="true"></script>
+    <script src="~/js/jquery.validate.min.js" asp-append-version="true"></script>
+    <script src="~/js/jquery.validate.unobtrusive.min.js" asp-append-version="true"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+    @RenderSection("foot", required: false)
 </body>
 </html>
