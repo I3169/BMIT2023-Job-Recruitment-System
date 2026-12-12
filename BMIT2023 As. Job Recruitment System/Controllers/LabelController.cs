@@ -9,6 +9,11 @@ public class LabelController(DB db) : Controller
 {
     // Tag Management
     [Route("")]
+    public IActionResult navi()
+    {
+        return View();
+    }
+
     [Route("Label/TagManagement")]
     public IActionResult TagManagement(string? name, string? sort, string? dir, int page = 1)
     {

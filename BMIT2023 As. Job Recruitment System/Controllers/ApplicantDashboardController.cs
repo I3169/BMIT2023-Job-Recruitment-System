@@ -23,18 +23,17 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
             ApplicationID = a.Id,
             JobID = a.JobId,
             JobTitle = a.Job.Title,
-            Name = a.User.DisplayName,
-            Email = a.User.Email,
-            Phone = a.User.Phone,
-            Education = a.User.Educations.OrderByDescending(e => e.StartDate).Select(e => e.Qualification).FirstOrDefault(),
-            YearOfExperience = a.User.Employments.Sum(e => EF.Functions.DateDiffDay(e.StartDate, e.EndDate ?? DateTime.Now)) / 365,
+            Name = a.JobSeeker.FirstName + " " + a.JobSeeker.LastName,
+            Email = a.JobSeeker.Email,
+            Phone = a.JobSeeker.Phone,
+            Education = a.JobSeeker.Education.OrderByDescending(e => e.StartDate).Select(e => e.Qualification).FirstOrDefault(),
+            YearOfExperience = a.JobSeeker.Experience.Sum(e => EF.Functions.DateDiffDay(e.StartDate, e.EndDate ?? DateTime.Now)) / 365,
             ApplicationDate = a.Date,
             Status = a.Status,
             Remarks = a.Remarks,
-            ResumeFile = a.ApplicationDocuments.OrderBy(d => d.DocumentId).Select(d => d.FilePath).FirstOrDefault(),
-            Location = a.User.Location,
-            PreferredSalary = a.User.PreferredSalary,
-            SkillList = a.User.Tags.Select(t => t.Name).ToList(),
+            Location = a.JobSeeker.Location,
+            PreferredSalary = a.JobSeeker.PreferredSalary,
+            SkillList = a.JobSeeker.Tag.Select(t => t.Name).ToList(),
         });
 
     private readonly ApplicantSmsNotifier sms = new();
@@ -44,7 +43,7 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
     // Update one application. Returns an error message, or null when done.
     private string? SetStatus(string id, string status, string? remarks = null)
     {
-        var a = db.JobApplications.Include(a => a.Job).Include(a => a.User)
+        var a = db.JobApplications.Include(a => a.Job).Include(a => a.JobSeeker)
                   .FirstOrDefault(a => a.Id == id && a.Job.CompanyId == Cid);
 
         if (a == null)
@@ -65,7 +64,7 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
         if (remarks != null) a.Remarks = remarks;
         db.SaveChanges();
 
-        sms.Send(a.User.Phone, sms.BuildMessage(a.User.DisplayName, a.Job.Title, status));
+        sms.Send(a.JobSeeker.Phone, sms.BuildMessage(a.JobSeeker.FirstName + " " + a.JobSeeker.LastName, a.Job.Title, status));
         return null;
     }
 
@@ -92,10 +91,10 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
                            JobID = j.Id,
                            Title = j.Title,
                            Vacancies = j.Vacancies,
-                           Total = j.JobApplications.Count,
-                           Shortlisted = j.JobApplications.Count(a => a.Status == "Shortlisted"),
-                           Hired = j.JobApplications.Count(a => a.Status == "Hired"),
-                           Rejected = j.JobApplications.Count(a => a.Status == "Rejected"),
+                           Total = j.JobApplication.Count,
+                           Shortlisted = j.JobApplication.Count(a => a.Status == "Shortlisted"),
+                           Hired = j.JobApplication.Count(a => a.Status == "Hired"),
+                           Rejected = j.JobApplication.Count(a => a.Status == "Rejected"),
                        })
                        .ToList();
 

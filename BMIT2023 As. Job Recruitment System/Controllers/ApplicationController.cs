@@ -9,9 +9,13 @@ namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
 public class ApplicationController(DB db, IWebHostEnvironment en, IConfiguration cf) : Controller
 {
+    private string userId => db.Users
+        .Where(u => User.Identity.Name == u.Email)
+        .Select(u => u.Id)
+        .FirstOrDefault() ?? "SEED-JS-001";
+
     public IActionResult History(HistoryInfo info, int page = 1)
     {
-        string userID = "13"; //User.Identity!.Name;
         var filter = info.FilterInfo;
 
         // Filtering & Sorting
@@ -26,7 +30,7 @@ public class ApplicationController(DB db, IWebHostEnvironment en, IConfiguration
         var filtered = db.JobApplications
             .Include(ja => ja.Job)
             .Include(ja => ja.Job.Company)
-            .Where(ja => ja.JobSeeker.Id == userID &&
+            .Where(ja => ja.JobSeeker.Id == userId &&
                 (filter.JobTitle.IsNullOrEmpty() || ja.Job.Title.Contains(filter.JobTitle)) &&
                 (filter.CompanyName.IsNullOrEmpty() || ja.Job.Company.CompanyName.Contains(filter.CompanyName)) &&
                 (filter.Status.IsNullOrEmpty() || ja.Status == filter.Status) &&
@@ -52,24 +56,22 @@ public class ApplicationController(DB db, IWebHostEnvironment en, IConfiguration
         return View(historyInfo);
     }
 
-    public IActionResult ApplicationAdd()
+    public IActionResult ApplicationAdd(string jobId)
     {
-        string userID = "13"; //User.Identity!.Name;
-        string jobID = "10";
-
         var user = db.JobSeekers
             .Include(js => js.Address)
-            .FirstOrDefault(js => js.Id == userID);
+            .FirstOrDefault(js => js.Id == userId);
 
         var job = db.Jobs
             .Include(j => j.Company)
-            .FirstOrDefault(j => j.Id == jobID);
+            .FirstOrDefault(j => j.Id == jobId);
 
         var prefill = new ApplicationInfo
         {
             Job = new Job
             {
-                Title = job!.Title,
+                Id = job.Id,
+                Title = job.Title,
                 Description = job.Description,
                 SalaryMin = job.SalaryMin,
                 SalaryMax = job.SalaryMax,
@@ -87,7 +89,7 @@ public class ApplicationController(DB db, IWebHostEnvironment en, IConfiguration
                 Gender = user.Gender,
 
                 Address = user.Address.Address1,
-                //City = user.Address.City,
+                City = user.Address.City,
                 PostalCode = user.Address.PostalCode,
                 State = user.Address.FirstLevelDivision,
                 Country = user.Address.Country
@@ -98,19 +100,17 @@ public class ApplicationController(DB db, IWebHostEnvironment en, IConfiguration
     }
 
     [HttpPost]
-    public IActionResult ApplicationAdd(ApplicationInfo info)
+    public IActionResult ApplicationAdd(ApplicationInfo info, string jobId)
     {
         var applicantInfo = info.ApplicantInfo;
-        string userID = "13"; //User.Identity!.Name;
-        string jobID = "10";
 
         var user = db.JobSeekers
-            .Where(js => User.Identity!.Name == js.Username)
+            .Where(js => userId == js.Id)
             .FirstOrDefault();
 
         var job = db.Jobs
             .Include(j => j.Company)
-            .FirstOrDefault(j => j.Id == jobID);
+            .FirstOrDefault(j => j.Id == jobId);
 
         info.Job = new Job
         {
@@ -130,17 +130,19 @@ public class ApplicationController(DB db, IWebHostEnvironment en, IConfiguration
 
         db.JobApplications.Add(new()
         {
+            Id = $"JA-{Guid.NewGuid()}",
             Date = DateTime.Now,
             Status = "Submitted",
-            //YearOfExperience = applicantInfo.YearOfExperience,
-            //HighestEducation = applicantInfo.HighestEducation,
-            //ExpectedSalary = applicantInfo.Salary,
+            YearsOfExperience = applicantInfo.YearOfExperience,
+            HighestEducation = applicantInfo.HighestEducation,
+            ExpectedSalary = (decimal)applicantInfo.Salary,
             Remarks = "",
-            UserId = userID,
-            JobId = jobID,
+            UserId = userId,
+            JobId = jobId,
         });
         db.SaveChanges();
 
+        TempData["ApplicationSuccess"] = "You have successfully applied for the job.";
         var mail = new MailMessage();
         mail.To.Add(new MailAddress(user!.Email));
         mail.Subject = "Application Success";
@@ -151,7 +153,7 @@ public class ApplicationController(DB db, IWebHostEnvironment en, IConfiguration
         ";
 
         SendEmail(mail);
-        return RedirectToAction("TagManagement", "Label");
+        return RedirectToAction("Index", "JobSearch");
     }
     public void SendEmail(MailMessage mail)
     {

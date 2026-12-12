@@ -124,10 +124,15 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("JobSeekerId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<DateTime>("UploadedDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("JobSeekerId");
 
                     b.ToTable("ApplicationDocuments");
                 });
@@ -200,7 +205,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("JobSeekerId")
@@ -727,6 +732,13 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.ApplicationDocument", b =>
+                {
+                    b.HasOne("BMIT2023_As._Job_Recruitment_System.Models.JobSeeker", null)
+                        .WithMany("ApplicationDocument")
+                        .HasForeignKey("JobSeekerId");
+                });
+
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.BranchContact", b =>
                 {
                     b.HasOne("BMIT2023_As._Job_Recruitment_System.Models.Company", null)
@@ -768,7 +780,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.JobApplication", b =>
                 {
                     b.HasOne("BMIT2023_As._Job_Recruitment_System.Models.Job", "Job")
-                        .WithMany()
+                        .WithMany("jobApplication")
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -889,6 +901,11 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Job", b =>
+                {
+                    b.Navigation("jobApplication");
+                });
+
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.PaymentTransaction", b =>
                 {
                     b.Navigation("Subscription")
@@ -927,6 +944,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.JobSeeker", b =>
                 {
+                    b.Navigation("ApplicationDocument");
+
                     b.Navigation("Education");
 
                     b.Navigation("Experience");

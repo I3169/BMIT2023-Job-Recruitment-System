@@ -14,14 +14,14 @@ public class JobSearchController(DB db) : Controller
     private string Uid => User.FindFirst("Id")?.Value ?? "U101";
 
     // Only Published jobs that have not expired are searchable
-    private IQueryable<Job> OpenJobs => db.Jobs.Where(j => j.Status == "Published" && j.ExpiryDate >= DateTime.Now);
+    private IQueryable<Job> OpenJobs => db.Jobs.Where(j => j.Status == "Open" && j.ExpiryDate >= DateTime.Now);
 
     private static IQueryable<JobSearchVM> Project(IQueryable<Job> q) => q.Select(j => new JobSearchVM
     {
         ID = j.Id,
         Title = j.Title,
         Description = j.Description,
-        CompanyName = j.Company.DisplayName,
+        CompanyName = j.Company.CompanyName,
         Industry = j.Company.Industry.Name,
         Location = j.Location,
         JobType = j.JobType,
@@ -31,10 +31,10 @@ public class JobSearchController(DB db) : Controller
         ExpiryDate = j.ExpiryDate,
         Vacancies = j.Vacancies,
         ViewCount = j.ViewCount,
-        ApplyCount = j.JobApplications.Count,
+        ApplyCount = j.JobApplication.Count,
         Latitude = j.Latitude,
         Longitude = j.Longitude,
-        Tags = j.Tags.Select(t => t.Name).ToList(),
+        Tags = j.Tag.Select(t => t.Name).ToList(),
     });
 
     private static bool IsAjax(HttpRequest r) => r.Headers.XRequestedWith == "XMLHttpRequest";
@@ -88,7 +88,7 @@ public class JobSearchController(DB db) : Controller
                           SearchHistoryCookie.Get(Request);
 
         var searched = OpenJobs.Where(j => (j.Title.Contains(keyword) || j.Description.Contains(keyword)) &&
-                                           (category == null || j.Tags.Any(t => t.Name == category)) &&
+                                           (category == null || j.Tag.Any(t => t.Name == category)) &&
                                            (industry == null || j.Company.Industry.Name == industry) &&
                                            (location == null || j.Location == location) &&
                                            (jobType  == null || j.JobType == jobType) &&
@@ -125,7 +125,7 @@ public class JobSearchController(DB db) : Controller
             return PartialView("_JobList", m);
         }
 
-        ViewBag.CategoryList = new SelectList(db.Tags.Where(t => t.Jobs.Any()).Select(t => t.Name).Distinct().OrderBy(x => x).ToList());
+        ViewBag.CategoryList = new SelectList(db.Tags.Where(t => t.Job.Any()).Select(t => t.Name).Distinct().OrderBy(x => x).ToList());
         ViewBag.IndustryList = new SelectList(OpenJobs.Select(j => j.Company.Industry.Name).Where(x => x != null).Distinct().OrderBy(x => x).ToList());
         ViewBag.LocationList = new SelectList(OpenJobs.Select(j => j.Location).Distinct().OrderBy(x => x).ToList());
         ViewBag.JobTypeList  = new SelectList(OpenJobs.Select(j => j.JobType).Distinct().OrderBy(x => x).ToList());
@@ -200,8 +200,8 @@ public class JobSearchController(DB db) : Controller
         ViewBag.PageTitle = by == "applied" ? "JobSearch | Trending (Most Applied)" : "JobSearch | Trending (Most Viewed)";
         ViewBag.AutoRefresh = true;
 
-        var m = by == "applied" ?
-                Project(OpenJobs.OrderByDescending(j => j.JobApplications.Count).Take(10)) :
+        var m = //by == "applied" ?
+                //Project(OpenJobs.OrderByDescending(j => j.JobApplications.Count).Take(10)) :
                 Project(OpenJobs.OrderByDescending(j => j.ViewCount).Take(10));
 
         return View("List", m.ToList());
@@ -223,11 +223,11 @@ public class JobSearchController(DB db) : Controller
         var ids = Viewed().Select(x => x.Id).ToList();
         var viewed = Project(db.Jobs.Where(j => ids.Contains(j.Id))).ToList();
         var me = db.JobSeekers.Where(s => s.Id == Uid)
-                              .Select(s => new { s.Location, s.PreferredSalary, Tags = s.Tags.Select(t => t.Name).ToList() })
+                              .Select(s => new { s.Location, s.PreferredSalary, Tag = s.Tag.Select(t => t.Name).ToList() })
                               .FirstOrDefault();
 
         var m = JobRecommender.Recommend(Project(OpenJobs).ToList(), me?.Location, me?.PreferredSalary,
-                                         me?.Tags ?? [], viewed);
+                                         me?.Tag ?? [], viewed);
         return View("List", m);
     }
 

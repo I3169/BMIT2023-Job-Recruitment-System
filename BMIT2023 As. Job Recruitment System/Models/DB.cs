@@ -127,7 +127,7 @@ public class Employment
     public string Position { get; set; }
     public string Description { get; set; }
     public DateTime StartDate { get; set; }
-    public DateTime EndDate { get; set; }
+    public DateTime? EndDate { get; set; }
 
     [ForeignKey("JobSeeker")]
     public string JobSeekerId { get; set; }
@@ -180,6 +180,7 @@ public class Job
     [DeleteBehavior(DeleteBehavior.NoAction)]
     public Company Company { get; set; }
     public List<Tag> Tag { get; set; } = [];
+    public List<JobApplication> JobApplication { get; set; } = [];
 }
 
 [PrimaryKey("UserId", "JobId")]

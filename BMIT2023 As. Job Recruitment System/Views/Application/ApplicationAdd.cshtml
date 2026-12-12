@@ -32,27 +32,32 @@
                             <div class="field">
                                 <label asp-for="ApplicantInfo.FirstName">First name</label>
                                 <input asp-for="ApplicantInfo.FirstName" placeholder="Enter your first name" readonly/>
+                                <span asp-validation-for="ApplicantInfo.FirstName" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.LastName">Last name</label>
                                 <input asp-for="ApplicantInfo.LastName" placeholder="Enter your kast name" readonly />
+                                <span asp-validation-for="ApplicantInfo.LastName" class="text-danger"></span>
                             </div>
 
                             <div class="field">
                                 <label asp-for="ApplicantInfo.Email">Email address</label>
                                 <input asp-for="ApplicantInfo.Email" type="email" placeholder="name@example.com" readonly />
+                                <span asp-validation-for="ApplicantInfo.Email" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.PhoneNumber">Mobile number</label>
                                 <div class="phone-input">
                                     <span class="phone-prefix">🇲🇾 +60</span>
                                     <input asp-for="ApplicantInfo.PhoneNumber" type="tel" placeholder="12 345 6789" readonly />
+                                    <span asp-validation-for="ApplicantInfo.PhoneNumber" class="text-danger"></span>
                                 </div>
                             </div>
 
                             <div class="field">
                                 <label asp-for="ApplicantInfo.DateOfBirth">Date of birth</label>
                                 <input asp-for="ApplicantInfo.DateOfBirth" type="date" readonly />
+                                <span asp-validation-for="ApplicantInfo.DateOfBirth" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.Gender">Gender</label>
@@ -61,16 +66,19 @@
                                     <option>Female</option>
                                     <option>Male</option>
                                 </select>
+                                <span asp-validation-for="ApplicantInfo.Gender" class="text-danger"></span>
                             </div>
 
                             <div class="field full-width">
                                 <label asp-for="ApplicantInfo.Address">Current address</label>
                                 <input asp-for="ApplicantInfo.Address" placeholder="Street address, building, or area" readonly/>
+                                <span asp-validation-for="ApplicantInfo.Address" class="text-danger"></span>
                             </div>
 
                             <div class="field">
                                 <label asp-for="ApplicantInfo.City">City</label>
                                 <input asp-for="ApplicantInfo.City" placeholder="e.g. Kuala Lumpur"/>
+                                <span asp-validation-for="ApplicantInfo.City" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.State">State</label>
@@ -93,10 +101,12 @@
                                     <option>Putrajaya</option>
                                     <option>Labuan</option>
                                 </select>
+                                <span asp-validation-for="ApplicantInfo.State" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.PostalCode">Postcode</label>
                                 <input asp-for="ApplicantInfo.PostalCode" inputmode="numeric" placeholder="e.g. 80000" readonly/>
+                                <span asp-validation-for="ApplicantInfo.PostalCode" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.Country">Country</label>
@@ -105,6 +115,7 @@
                                     <option>Singapore</option>
                                     <option>Other</option>
                                 </select>
+                                <span asp-validation-for="ApplicantInfo.Country" class="text-danger"></span>
                             </div>
                         </div>
                     </section>
@@ -121,6 +132,7 @@
                             <div class="field">
                                 <label asp-for="ApplicantInfo.YearOfExperience">Years of experience</label>
                                 <input asp-for="ApplicantInfo.YearOfExperience" inputmode="numeric" min="0" placeholder="e.g. 1" />
+                                <span asp-validation-for="ApplicantInfo.YearOfExperience" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.HighestEducation">Highest education</label>
@@ -134,10 +146,12 @@
                                     <option>Doctorate</option>
                                     <option>Other</option>
                                 </select>
+                                <span asp-validation-for="ApplicantInfo.HighestEducation" class="text-danger"></span>
                             </div>
                             <div class="field">
                                 <label asp-for="ApplicantInfo.Salary">Expected monthly salary (RM)</label>
                                 <input asp-for="ApplicantInfo.Salary" type="number" min="0" step="50" placeholder="e.g. 4000" />
+                                <span asp-validation-for="ApplicantInfo.Salary" class="text-danger"></span>
                             </div>
                         </div>
                     </section>
@@ -153,6 +167,7 @@
                             <p class="upload-main">Choose a file or drag it here</p>
                             <input asp-for="ApplicantInfo.Resume" accept=".pdf,.doc,.docx" />
                             <p class="upload-sub">PDF, DOC or DOCX · Maximum file size 5 MB</p>
+                            <span asp-validation-for="ApplicantInfo.Resume" class="text-danger"></span>
                         </label>
                     </section>
 
@@ -164,6 +179,7 @@
                         </div>
                     </div>
                     <div asp-validation-summary="All" class="text-danger"></div>
+                    <input type="hidden" name="JobId" value="@Model.Job.Id" />
                 </form>
             </section>
 

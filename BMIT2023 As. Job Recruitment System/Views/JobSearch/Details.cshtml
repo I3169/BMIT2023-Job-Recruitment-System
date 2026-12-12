@@ -43,6 +43,7 @@
 <p>
     <button data-post="/JobSearch/Bookmark/@Model.ID">@(saved ? "Remove from Saved" : "Save Job")</button>
     @* TODO Module 7: <button data-get="/JobApplication/Apply/@Model.ID">Apply</button> *@
+    <button data-get="/Application/ApplicationAdd?jobId=@Model.ID">Apply</button>
     <button data-get="/JobSearch/Map?location=@Model.Location">View on Map</button>
     <button data-get="/JobSearch/Index">Back</button>
 </p>
@@ -52,11 +53,11 @@
         // @@ts-nocheck (editor only: jQuery is loaded by the layout)
         // Live countdown to the closing date
         (() => {
-            const el = document.getElementById('countdown');
-            const end = new Date(el.dataset.expiry);
+            const el = document.getElementById('countdown')!;
+            const end = new Date(el.dataset.expiry!);
 
             const tick = () => {
-                let s = Math.floor((end - new Date()) / 1000);
+                let s = Math.floor((end.getTime() - Date.now()) / 1000);
 
                 if (s <= 0) {
                     el.textContent = '(Closed)';
