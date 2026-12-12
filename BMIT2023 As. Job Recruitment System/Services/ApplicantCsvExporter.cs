@@ -9,7 +9,7 @@ public static class ApplicantCsvExporter
     {
         static string Esc(string? s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
 
-        var sb = new StringBuilder(string.Join(',', headers.Select(Esc)) + "\n");
+        var sb = new StringBuilder($"Generated on {DateTime.Now:dd/MM/yyyy HH:mm}\n" + string.Join(',', headers.Select(Esc)) + "\n");
         foreach (var r in rows)
         {
             sb.AppendLine(string.Join(',', r.Select(Esc)));

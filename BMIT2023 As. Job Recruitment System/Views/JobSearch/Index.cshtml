@@ -3,7 +3,11 @@
 @model IPagedList<JobSearchVM>
 
 @{
-    ViewBag.Title = "JobSearch | Search";
+    ViewBag.Title = "Search for a Vacant Job";
+}
+
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
 }
 
 <form data-ajax="true"
@@ -44,7 +48,7 @@
     <span></span>
 
     <section>
-        <button>Search</button>
+        <button name="save" value="1">Search</button>
         <button type="reset">Reset</button>
         <img src="/images/loader.gif" id="loader" style="display: none">
     </section>
@@ -55,6 +59,7 @@
     <a href="/JobSearch/Recommended">Recommended For You</a> |
     <a href="/JobSearch/Trending">Trending (Most Viewed)</a> |
     <a href="/JobSearch/Trending?by=applied">Trending (Most Applied)</a> |
+    <a href="/JobSearch/Nearest">Nearest Jobs</a> |
     <a href="/JobSearch/Map">Map</a> |
     <a href="/JobSearch/Recent">Recently Viewed</a>
 </p>
@@ -75,6 +80,13 @@
                 });
 
                 $('#f select').on('change', e => $('#f').submit());
+
+                // Recent search chip -> search again
+                $(document).on('click', '[data-kw]', e => {
+                    e.preventDefault();
+                    $('#keyword').val(e.target.dataset.kw);
+                    $('#f').submit();
+                });
     
             })();
         </script>

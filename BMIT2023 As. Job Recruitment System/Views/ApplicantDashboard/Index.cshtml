@@ -6,6 +6,10 @@
     ViewBag.Title = "ApplicantDashboard | Dashboard";
 }
 
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
+
 <form data-ajax="true"
       data-ajax-update="#target"
       data-ajax-loading="#loader"
@@ -35,6 +39,17 @@
     <a href="/ApplicantDashboard/ExportPdf">Export PDF</a>
 </p>
 
+@* Bulk Hire / Reject (same pattern as WMS-04 DeleteMany) *@
+<form method="post" action="/ApplicantDashboard/UpdateMany" id="bulk"></form>
+
+<div class="toolbar">
+    <button data-check="ids">Check All</button>
+    <button data-uncheck="ids">Uncheck All</button>
+    <button form="bulk" formaction="/ApplicantDashboard/UpdateMany?status=Shortlisted">Shortlist Checked</button>
+    <button form="bulk" formaction="/ApplicantDashboard/UpdateMany?status=Hired">Hire Checked</button>
+    <button form="bulk" formaction="/ApplicantDashboard/UpdateMany?status=Rejected">Reject Checked</button>
+</div>
+
 <div id="target">
     <partial name="_ApplicantList">
     </div>
@@ -51,6 +66,11 @@
                 });
 
                 $('#f select').on('change', e => $('#f').submit());
+
+                // Auto refresh every 30 seconds (skipped while applicants are checked)
+                setInterval(() => {
+                    if ($('[name=ids]:checked').length == 0) $('#target').load($('#state').data('url'));
+                }, 30000);
     
             })();
         </script>

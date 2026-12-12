@@ -15,8 +15,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Industries",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true)
                 },
@@ -29,10 +28,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Interviews",
                 columns: table => new
                 {
-                    InterviewId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ApplicationId = table.Column<int>(type: "int", nullable: false),
-                    SlotId = table.Column<int>(type: "int", nullable: false),
+                    InterviewId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    ApplicationId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    SlotId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     BookedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -45,9 +43,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "InterviewSlots",
                 columns: table => new
                 {
-                    SlotId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CompanyId = table.Column<int>(type: "int", nullable: false),
+                    SlotId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    CompanyId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     StartDateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndDateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     InterviewType = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
@@ -64,8 +61,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "RecentlyViewedJobs",
                 columns: table => new
                 {
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    JobId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    JobId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     ViewedDateTime = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -77,8 +74,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "SubscriptionPlans",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Price = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                     Duration = table.Column<int>(type: "int", nullable: false),
@@ -96,8 +92,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Addresses",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Country = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Address1 = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Address2 = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
@@ -105,7 +100,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                     Locality = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     FirstLevelDivision = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     PostalCode = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    CompanyId = table.Column<int>(type: "int", nullable: true)
+                    CompanyId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -116,8 +111,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Users",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Username = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
@@ -129,12 +123,12 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                     Discriminator = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Website = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    IndustryId = table.Column<int>(type: "int", nullable: true),
+                    IndustryId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Gender = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     Location = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     PreferredSalary = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: true),
-                    AddressId = table.Column<int>(type: "int", nullable: true)
+                    AddressId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -155,8 +149,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "BranchContacts",
                 columns: table => new
                 {
-                    CompanyId = table.Column<int>(type: "int", nullable: false),
-                    AddressId = table.Column<int>(type: "int", nullable: false),
+                    CompanyId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    AddressId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false)
@@ -180,9 +174,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Educations",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    JobSeekerId = table.Column<int>(type: "int", nullable: false),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    JobSeekerId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Institution = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Qualification = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     FieldOfStudy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
@@ -203,9 +196,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Employments",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    JobSeekerId = table.Column<int>(type: "int", nullable: false),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    JobSeekerId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     CompanyName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Position = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
@@ -226,8 +218,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Jobs",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Title = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
                     Requirements = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
@@ -242,7 +233,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                     JobType = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     Latitude = table.Column<double>(type: "float", nullable: true),
                     Longitude = table.Column<double>(type: "float", nullable: true),
-                    CompanyId = table.Column<int>(type: "int", nullable: false)
+                    CompanyId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -258,15 +249,14 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Subscriptions",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CompanyId = table.Column<int>(type: "int", nullable: false),
-                    PlanId = table.Column<int>(type: "int", nullable: false),
-                    SubscriptionPlanId = table.Column<int>(type: "int", nullable: false)
+                    CompanyId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    PlanId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    SubscriptionPlanId = table.Column<string>(type: "nvarchar(10)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -287,11 +277,10 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Tags",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    CompanyId = table.Column<int>(type: "int", nullable: true)
+                    CompanyId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -307,13 +296,12 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "JobApplications",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Date = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     Remarks = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    JobId = table.Column<int>(type: "int", nullable: false)
+                    UserId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    JobId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -334,8 +322,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "SavedJobs",
                 columns: table => new
                 {
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    JobId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    JobId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     SavedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -357,15 +345,14 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "Payments",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Amount = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                     PaymentMethod = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PaymentStatus = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     TransactionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     PaidAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    SubscriptionId = table.Column<int>(type: "int", nullable: false)
+                    SubscriptionId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -381,8 +368,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "JobTag",
                 columns: table => new
                 {
-                    JobsId = table.Column<int>(type: "int", nullable: false),
-                    TagsId = table.Column<int>(type: "int", nullable: false)
+                    JobsId = table.Column<string>(type: "nvarchar(10)", nullable: false),
+                    TagsId = table.Column<string>(type: "nvarchar(10)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -403,8 +390,8 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "TagUser",
                 columns: table => new
                 {
-                    TagsId = table.Column<int>(type: "int", nullable: false),
-                    UsersId = table.Column<int>(type: "int", nullable: false)
+                    TagsId = table.Column<string>(type: "nvarchar(10)", nullable: false),
+                    UsersId = table.Column<string>(type: "nvarchar(10)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -425,13 +412,12 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 name: "ApplicationDocuments",
                 columns: table => new
                 {
-                    DocumentId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DocumentId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     DocumentName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     DocumentType = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     FilePath = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     UploadedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ApplicationId = table.Column<int>(type: "int", nullable: false)
+                    ApplicationId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false)
                 },
                 constraints: table =>
                 {

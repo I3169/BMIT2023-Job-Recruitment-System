@@ -1,0 +1,15 @@
+@model JobSearchVM
+
+@if (Model.IsNew)
+{
+    <span class="badge new">New</span>
+}
+<span class="badge">@(Model.PostedDaysAgo == 0 ? "Posted today" : $"Posted {Model.PostedDaysAgo} day(s) ago")</span>
+@if (Model.ClosingInDays < 0)
+{
+    <span class="badge">Closed</span>
+}
+else if (Model.ClosingInDays <= 7)
+{
+    <span class="badge closing">@(Model.ClosingInDays == 0 ? "Closing today" : $"Closing in {Model.ClosingInDays} day(s)")</span>
+}

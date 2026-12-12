@@ -36,6 +36,7 @@ public static class ApplicantPdfExporter
         {
             var sb = new StringBuilder();
             sb.Append($"BT /F2 14 Tf 40 800 Td ({Esc(title, 60)} - page {p + 1}/{pages}) Tj ET\n");
+            sb.Append($"BT /F1 9 Tf 40 785 Td (Generated on {DateTime.Now:dd/MM/yyyy HH:mm}) Tj ET\n");
             for (int c = 0; c < headers.Length; c++)
             {
                 sb.Append($"BT /F2 9 Tf {40 + c * colW:0} 770 Td ({Esc(headers[c], maxChars)}) Tj ET\n");

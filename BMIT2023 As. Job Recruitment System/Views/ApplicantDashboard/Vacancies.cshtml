@@ -1,8 +1,12 @@
 @using BMIT2023_As._Job_Recruitment_System.Models
 @model IEnumerable<DashboardVacancyVM>
 
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
+
 @{
-    ViewBag.Title = "ApplicantDashboard | Vacancy Tracking";
+    ViewBag.Title = "Job Vacancy Tracking";
 }
 
 <table class="table">
@@ -12,7 +16,7 @@
         <th>Applicants</th>
         <th>Shortlisted</th>
         <th>Rejected</th>
-        <th>Approved</th>
+        <th>Hired</th>
         <th>Remaining</th>
         <th></th>
     </tr>
@@ -25,8 +29,8 @@
             <td>@v.Total</td>
             <td>@v.Shortlisted</td>
             <td>@v.Rejected</td>
-            <td>@v.Approved</td>
-            <td>@Math.Max(0, v.Vacancies - v.Approved)</td>
+            <td>@v.Hired</td>
+            <td>@Math.Max(0, v.Vacancies - v.Hired)</td>
             <td>
                 <button data-get="/ApplicantDashboard/Index?jobId=@v.JobID">View Applicants</button>
                 <button data-get="/ApplicantDashboard/ExportCsv?jobId=@v.JobID">Export CSV</button>

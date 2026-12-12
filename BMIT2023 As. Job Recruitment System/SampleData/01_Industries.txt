@@ -1,0 +1,3 @@
+I101	Technology	IT and software
+I102	Banking & Finance	Banks and finance
+I103	Retail	Retail and marketing

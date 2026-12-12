@@ -12,7 +12,7 @@ public static class JobRecommender
                                               IEnumerable<JobSearchVM> viewed, int take = 10)
     {
         var viewedIDs = viewed.Select(v => v.ID).ToList();
-        var viewedCats = viewed.Select(v => v.Category).Distinct().ToList();
+        var viewedTags = viewed.SelectMany(v => v.Tags).Distinct().ToList();
         var words = keywords.Select(k => k.Trim().ToLower()).Where(k => k != "").ToList();
 
         int Score(JobSearchVM j)
@@ -20,7 +20,7 @@ public static class JobRecommender
             int n = 0;
             if (location != null && j.Location == location) n += 3;
             if (expectedSalary != null && j.SalaryMin <= expectedSalary && j.SalaryMax >= expectedSalary) n += 2;
-            if (viewedCats.Contains(j.Category)) n += 2;
+            if (j.Tags.Any(t => viewedTags.Contains(t))) n += 2;
             n += words.Count(w => (j.Title + " " + j.Description + " " + j.Category).ToLower().Contains(w));
             return n;
         }

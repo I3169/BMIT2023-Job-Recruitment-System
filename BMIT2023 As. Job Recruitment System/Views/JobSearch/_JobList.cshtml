@@ -3,6 +3,26 @@
 @using X.PagedList.Mvc.Core
 @model IPagedList<JobSearchVM>
 
+@{
+    List<string> history = ViewBag.History ?? new List<string>();
+}
+
+@if (ViewBag.Searched == true)
+{
+    <p class="meta">Last searched at @DateTime.Now.ToString("h:mm tt")</p>
+}
+
+@if (history.Count > 0)
+{
+    <div class="chips">
+        Recent searches:
+        @foreach (var k in history)
+        {
+            <a href="#" data-kw="@k">@k</a>
+        }
+    </div>
+}
+
 <p>
     @Model.Count() of @Model.TotalItemCount record(s) |
     Page @Model.PageNumber of @Model.PageCount
@@ -24,7 +44,10 @@
     @foreach (var j in Model)
     {
         <tr>
-            <td>@j.Title</td>
+            <td>
+                @j.Title<br>
+                <partial name="_JobBadges" model="j" />
+            </td>
             <td>@j.CompanyName</td>
             <td>@j.Category</td>
             <td>@j.Location</td>

@@ -2,87 +2,125 @@ using BMIT2023_As._Job_Recruitment_System.Models;
 using BMIT2023_As._Job_Recruitment_System.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using X.PagedList.Extensions;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
 // Module 8: Applicant Dashboard (Employer)
-public class ApplicantDashboardController(IWebHostEnvironment en) : Controller   // TODO DB: add DB db
+public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Controller
 {
-    static readonly string[] Statuses = ["Pending", "Shortlisted", "Interview", "Approved", "Rejected"];
+    static readonly string[] Statuses = ["Pending", "Shortlisted", "Hired", "Rejected"];
 
-    // ONLY PLACE TO CHANGE for applicant data (teammates' entities): replace this whole property with a db
-    // query projecting JobApplication + User + JobSeekerProfile + Job + ApplicationDocument (only the
-    // logged-in employer's company jobs) into DashboardApplicantVM. Sample rows below are temporary.
-    private static IQueryable<DashboardApplicantVM> Applicants => new List<DashboardApplicantVM>
-    {
-        new() { ApplicationID = 1, JobID = 1, JobTitle = "Software Developer", Name = "Ali Ahmad", Email = "ali@mail.com", Education = "Degree", YearOfExperience = 3, Location = "Kuala Lumpur", PreferredSalary = 4000, Skills = "C#, SQL", ApplicationDate = DateTime.Today.AddDays(-2), Status = "Pending", ResumeFile = "ali.pdf", Phone = "0123456789" },
-        new() { ApplicationID = 2, JobID = 1, JobTitle = "Software Developer", Name = "Tan Mei Ling", Email = "mei@mail.com", Education = "Diploma", YearOfExperience = 1, Location = "Penang", PreferredSalary = 3000, Skills = "HTML, CSS", ApplicationDate = DateTime.Today.AddDays(-4), Status = "Shortlisted" },
-        new() { ApplicationID = 3, JobID = 2, JobTitle = "Accountant", Name = "Raj Kumar", Email = "raj@mail.com", Education = "Degree", YearOfExperience = 5, Location = "Johor Bahru", PreferredSalary = 4500, Skills = "Excel", ApplicationDate = DateTime.Today.AddDays(-1), Status = "Rejected", Remarks = "Not enough fit." },
-    }.AsQueryable();
+    // TODO Login module: replace with the logged-in company's id. Test company (Id C101) until then.
+    private string Cid => User.FindFirst("Id")?.Value ?? "C101";
 
-    // ONLY PLACE TO CHANGE for vacancy data: replace with db.Jobs of this employer (Title, Vacancies)
-    private static IQueryable<DashboardVacancyVM> JobVacancies => new List<DashboardVacancyVM>
-    {
-        new() { JobID = 1, Title = "Software Developer", Vacancies = 2 },
-        new() { JobID = 2, Title = "Accountant", Vacancies = 1 },
-    }.AsQueryable();
+    // Applications of this employer's jobs only
+    private IQueryable<DashboardApplicantVM> Applicants => db.JobApplications
+        .Where(a => a.Job.CompanyId == Cid)
+        .Select(a => new DashboardApplicantVM
+        {
+            ApplicationID = a.Id,
+            JobID = a.JobId,
+            JobTitle = a.Job.Title,
+            Name = a.User.DisplayName,
+            Email = a.User.Email,
+            Phone = a.User.Phone,
+            Education = a.User.Educations.OrderByDescending(e => e.StartDate).Select(e => e.Qualification).FirstOrDefault(),
+            YearOfExperience = a.User.Employments.Sum(e => EF.Functions.DateDiffDay(e.StartDate, e.EndDate ?? DateTime.Now)) / 365,
+            ApplicationDate = a.Date,
+            Status = a.Status,
+            Remarks = a.Remarks,
+            ResumeFile = a.ApplicationDocuments.OrderBy(d => d.DocumentId).Select(d => d.FilePath).FirstOrDefault(),
+            Location = a.User.Location,
+            PreferredSalary = a.User.PreferredSalary,
+            SkillList = a.User.Tags.Select(t => t.Name).ToList(),
+        });
 
     private readonly ApplicantSmsNotifier sms = new();
 
-    private void Notify(DashboardApplicantVM a, string status)
+    private static bool IsAjax(HttpRequest r) => r.Headers.XRequestedWith == "XMLHttpRequest";
+
+    // Update one application. Returns an error message, or null when done.
+    private string? SetStatus(string id, string status, string? remarks = null)
     {
-        sms.Send(a.Phone, sms.BuildMessage(a.Name, a.JobTitle, status));
+        var a = db.JobApplications.Include(a => a.Job).Include(a => a.User)
+                  .FirstOrDefault(a => a.Id == id && a.Job.CompanyId == Cid);
+
+        if (a == null)
+        {
+            return "Application not found.";
+        }
+
+        if (status == "Hired" && a.Status != "Hired")
+        {
+            int hired = db.JobApplications.Count(x => x.JobId == a.JobId && x.Status == "Hired");
+            if (hired >= a.Job.Vacancies)
+            {
+                return $"No vacancies left for {a.Job.Title}.";
+            }
+        }
+
+        a.Status = status;
+        if (remarks != null) a.Remarks = remarks;
+        db.SaveChanges();
+
+        sms.Send(a.User.Phone, sms.BuildMessage(a.User.DisplayName, a.Job.Title, status));
+        return null;
     }
 
-    private static bool IsAjax(HttpRequest r) => r.Headers.XRequestedWith == "XMLHttpRequest";
+    private static IQueryable<DashboardApplicantVM> Order(IQueryable<DashboardApplicantVM> q, string? sort, string? dir)
+    {
+        bool asc = dir == "asc";
+
+        return sort switch
+        {
+            "Name"       => asc ? q.OrderBy(a => a.Name)             : q.OrderByDescending(a => a.Name),
+            "Job"        => asc ? q.OrderBy(a => a.JobTitle)         : q.OrderByDescending(a => a.JobTitle),
+            "Experience" => asc ? q.OrderBy(a => a.YearOfExperience) : q.OrderByDescending(a => a.YearOfExperience),
+            "Status"     => asc ? q.OrderBy(a => a.Status)           : q.OrderByDescending(a => a.Status),
+            _            => asc ? q.OrderBy(a => a.ApplicationDate)  : q.OrderByDescending(a => a.ApplicationDate),
+        };
+    }
 
     // GET: ApplicantDashboard/Vacancies (vacancy tracking)
     public IActionResult Vacancies()
     {
-        var m = JobVacancies.ToList().Select(v =>
-        {
-            var a = Applicants.Where(a => a.JobID == v.JobID).ToList();
-            v.Total = a.Count;
-            v.Shortlisted = a.Count(x => x.Status == "Shortlisted");
-            v.Approved = a.Count(x => x.Status == "Approved");
-            v.Rejected = a.Count(x => x.Status == "Rejected");
-            return v;
-        });
+        var m = db.Jobs.Where(j => j.CompanyId == Cid)
+                       .Select(j => new DashboardVacancyVM
+                       {
+                           JobID = j.Id,
+                           Title = j.Title,
+                           Vacancies = j.Vacancies,
+                           Total = j.JobApplications.Count,
+                           Shortlisted = j.JobApplications.Count(a => a.Status == "Shortlisted"),
+                           Hired = j.JobApplications.Count(a => a.Status == "Hired"),
+                           Rejected = j.JobApplications.Count(a => a.Status == "Rejected"),
+                       })
+                       .ToList();
 
         return View(m);
     }
 
     // GET: ApplicantDashboard/Index
-    public IActionResult Index(int? jobId, string? status, string? name,
+    public IActionResult Index(string? jobId, string? status, string? name,
                                string? sort, string? dir, int page = 1)
     {
         // (1) Searching + Filtering ------------
         ViewBag.JobID  = jobId;
         ViewBag.Status = status = string.IsNullOrWhiteSpace(status) ? null : status;
-        ViewBag.Name   = name = name?.Trim().ToLower() ?? "";
+        ViewBag.Name   = name = name?.Trim() ?? "";
 
         var searched = Applicants
-                       .Where(a => a.Name.ToLower().Contains(name) &&
-                                   (jobId == null || a.JobID == jobId) &&
+                       .Where(a => a.Name.Contains(name) &&
+                                   (string.IsNullOrEmpty(jobId) || a.JobID == jobId) &&
                                    (status == null || a.Status == status));
 
         // (2) Sorting --------------------------
         ViewBag.Sort = sort;
         ViewBag.Dir  = dir;
 
-        Func<DashboardApplicantVM, object> fn = sort switch
-        {
-            "Name"       => a => a.Name,
-            "Job"        => a => a.JobTitle,
-            "Experience" => a => a.YearOfExperience,
-            "Status"     => a => a.Status,
-            _            => a => a.ApplicationDate,
-        };
-
-        var sorted = dir == "asc" ?
-                     searched.OrderBy(fn) :
-                     searched.OrderByDescending(fn);
+        var sorted = Order(searched, sort, dir);
 
         // (3) Paging ---------------------------
         if (page < 1)
@@ -102,13 +140,14 @@ public class ApplicantDashboardController(IWebHostEnvironment en) : Controller  
             return PartialView("_ApplicantList", m);
         }
 
-        ViewBag.JobList = new SelectList(JobVacancies, "JobID", "Title", jobId);
+        var jobs = db.Jobs.Where(j => j.CompanyId == Cid).Select(j => new { j.Id, j.Title }).ToList();
+        ViewBag.JobList = new SelectList(jobs, "Id", "Title", jobId);
         ViewBag.StatusList = new SelectList(Statuses, status);
         return View(m);
     }
 
     // GET: ApplicantDashboard/Details (applicant profile + evaluation)
-    public IActionResult Details(int id)
+    public IActionResult Details(string id)
     {
         var a = Applicants.FirstOrDefault(a => a.ApplicationID == id);
 
@@ -144,15 +183,15 @@ public class ApplicantDashboardController(IWebHostEnvironment en) : Controller  
 
         if (ModelState.IsValid)
         {
-            // TODO DB (JobApplication = Module 7's entity), uncomment when DB.cs is ready:
-            // var ja = db.JobApplications.Find(vm.ApplicationID);
-            // ja.Status = vm.Status;
-            // ja.Remarks = vm.Remarks?.Trim();
-            // db.SaveChanges();
-            Notify(a, vm.Status);
+            var error = SetStatus(vm.ApplicationID, vm.Status, vm.Remarks?.Trim() ?? "");
 
-            TempData["Info"] = $"Application {a.ApplicationID} updated (waiting for database).";
-            return RedirectToAction("Index");
+            if (error == null)
+            {
+                TempData["Info"] = $"Application {a.ApplicationID} updated.";
+                return RedirectToAction("Index");
+            }
+
+            ModelState.AddModelError("Status", error);
         }
 
         ViewBag.Applicant = a;
@@ -160,27 +199,53 @@ public class ApplicantDashboardController(IWebHostEnvironment en) : Controller  
         return View(vm);
     }
 
-    // POST: ApplicantDashboard/UpdateStatus (Application Overview: Approve / Reject / Shortlist)
+    // POST: ApplicantDashboard/UpdateStatus (Hire / Reject / Shortlist one applicant)
     [HttpPost]
-    public IActionResult UpdateStatus(int id, string status)
+    public IActionResult UpdateStatus(string id, string status)
     {
-        var a = Applicants.FirstOrDefault(a => a.ApplicationID == id);
-
-        if (a != null && Statuses.Contains(status))
+        if (!Statuses.Contains(status))
         {
-            // TODO DB: same update as in Details (find JobApplication, set Status, db.SaveChanges())
-            // TODO DB: for "Approved", block when approved count >= Job.Vacancies
-            Notify(a, status);
-            TempData["Info"] = $"Application {id} marked {status} (waiting for database).";
+            return RedirectToAction("Index");
         }
 
-        return Redirect(Request.Headers.Referer.ToString());
+        var error = SetStatus(id, status, status == "Rejected" ? "Rejected." : null);
+        TempData["Info"] = error ?? $"Application {id} marked {status}.";
+
+        var back = Request.Headers.Referer.ToString();
+        return back == "" ? RedirectToAction("Index") : Redirect(back);
+    }
+
+    // POST: ApplicantDashboard/UpdateMany (bulk Hire / Reject, same pattern as WMS-04 DeleteMany)
+    [HttpPost]
+    public IActionResult UpdateMany(string[] ids, string status)
+    {
+        if (!Statuses.Contains(status) || ids.Length == 0)
+        {
+            TempData["Info"] = "Please check at least one applicant.";
+            return RedirectToAction("Index");
+        }
+
+        int n = 0;
+        var errors = new List<string>();
+
+        foreach (var id in ids)
+        {
+            var error = SetStatus(id, status, status == "Rejected" ? "Rejected (bulk action)." : null);
+            if (error == null) n++; else errors.Add(error);
+        }
+
+        TempData["Info"] = $"{n} application(s) marked {status}." +
+                           (errors.Count > 0 ? " Skipped: " + string.Join(" ", errors.Distinct()) : "");
+
+        return RedirectToAction("Index");
     }
 
     // GET: ApplicantDashboard/ExportCsv
-    public IActionResult ExportCsv(int? jobId)
+    public IActionResult ExportCsv(string? jobId)
     {
-        var list = Applicants.Where(a => jobId == null || a.JobID == jobId);
+        var list = Applicants.Where(a => string.IsNullOrEmpty(jobId) || a.JobID == jobId)
+                             .OrderBy(a => a.ApplicationDate)
+                             .ToList();
 
         var bytes = ApplicantCsvExporter.Build(
             ["ApplicationID", "Job", "Name", "Email", "Experience", "Date", "Status"],
@@ -191,9 +256,11 @@ public class ApplicantDashboardController(IWebHostEnvironment en) : Controller  
     }
 
     // GET: ApplicantDashboard/ExportPdf
-    public IActionResult ExportPdf(int? jobId)
+    public IActionResult ExportPdf(string? jobId)
     {
-        var list = Applicants.Where(a => jobId == null || a.JobID == jobId);
+        var list = Applicants.Where(a => string.IsNullOrEmpty(jobId) || a.JobID == jobId)
+                             .OrderBy(a => a.ApplicationDate)
+                             .ToList();
 
         var bytes = ApplicantPdfExporter.Build("Applicant List",
             ["Name", "Job", "Experience", "Status", "Applied"],
@@ -230,7 +297,7 @@ public class ApplicantDashboardController(IWebHostEnvironment en) : Controller  
                PhysicalFile(path, "application/pdf");
     }
 
-    // Resumes are stored in wwwroot/resumes (TODO Module 7: upload saves here, ApplicationDocument.FilePath)
+    // Resumes are stored in wwwroot/resumes (ApplicationDocument.FilePath = file name)
     private string? ResumePath(string? file)
     {
         if (string.IsNullOrWhiteSpace(file)) return null;

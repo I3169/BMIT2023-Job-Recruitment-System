@@ -1,0 +1,4 @@
+E101	U101	TARUMT	Degree	Software Engineering	2019-09-01	2023-06-30
+E102	U102	TARUMT	Diploma	Marketing	2020-09-01	2023-06-30
+E103	U103	UM	Degree	Accounting	2014-09-01	2018-06-30
+E104	U104	UTM	Degree	Information Systems	2016-09-01	2020-06-30

@@ -1,9 +1,13 @@
 @using BMIT2023_As._Job_Recruitment_System.Models
 @model IEnumerable<JobSearchVM>
 
+@section head {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+}
+
 @{
     ViewBag.Title = "JobSearch | Map";
-    string? location = ViewBag.Location;
+    var pins = Model.Where(j => j.Latitude != null && j.Longitude != null).ToList();
 }
 
 <form class="form">
@@ -17,17 +21,17 @@
     </section>
 </form>
 
-@* Google Maps embed (no API key needed). TODO optional: Maps JavaScript API markers per job (needs key) *@
-<iframe style="width: 100%; height: 400px; border: 0" loading="lazy"
-        src="https://www.google.com/maps?q=@Uri.EscapeDataString(location ?? "Malaysia")&output=embed"></iframe>
+@* Map with a red pin at each job's Latitude / Longitude (Leaflet + OpenStreetMap, no API key needed) *@
+<div id="map" style="width: 100%; height: 400px"></div>
 
-<p>@Model.Count() job(s)</p>
+<p>@Model.Count() job(s), @pins.Count pinned on the map</p>
 
 <table class="table">
     <tr>
         <th>Title</th>
         <th>Company</th>
         <th>Location</th>
+        <th>Pin</th>
         <th></th>
     </tr>
 
@@ -37,8 +41,36 @@
             <td>@j.Title</td>
             <td>@j.CompanyName</td>
             <td><a href="/JobSearch/Map?location=@Uri.EscapeDataString(j.Location)">@j.Location</a></td>
+            <td>@(j.Latitude != null && j.Longitude != null ? "Yes" : "No coordinates")</td>
             <td><button data-get="/JobSearch/Details/@j.ID">Detail</button></td>
-
         </tr>
     }
 </table>
+
+@section foot {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // @@ts-nocheck (editor only)
+        const jobs = @Html.Raw(Json.Serialize(pins.Select(j => new
+        {
+            id = j.ID, title = j.Title, company = j.CompanyName,
+            loc = j.Location, lat = j.Latitude, lng = j.Longitude
+        })));
+
+        const map = L.map('map').setView([4.2, 108], 6);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const points = [];
+        jobs.forEach(j => {
+            L.circleMarker([j.lat, j.lng], { radius: 9, color: '#900', fillColor: '#e00', fillOpacity: 1 })
+                .addTo(map)
+                .bindPopup(`<b>${j.title}</b><br>${j.company}<br>${j.loc}<br><a href="/JobSearch/Details/${j.id}">Detail</a>`);
+            points.push([j.lat, j.lng]);
+        });
+
+        if (points.length > 0) map.fitBounds(points, { padding: [40, 40], maxZoom: 14 });
+    </script>
+}

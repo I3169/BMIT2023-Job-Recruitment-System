@@ -1,6 +1,10 @@
 @using BMIT2023_As._Job_Recruitment_System.Models
 @model JobSearchVM
 
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
+
 @{
     ViewBag.Title = "JobSearch | Details";
     bool saved = ViewBag.IsSaved;
@@ -9,7 +13,7 @@
 <div class="detail">
     <dl>
         <dt>Title</dt>
-        <dd>@Model.Title</dd>
+        <dd>@Model.Title <partial name="_JobBadges" model="Model" /></dd>
         <dt>Company</dt>
         <dd>@Model.CompanyName (@Model.Industry)</dd>
         <dt>Category</dt>
@@ -24,6 +28,11 @@
         <dd>@Model.Vacancies</dd>
         <dt>Posted Date</dt>
         <dd>@Model.PostedDate.ToString("dd/MM/yyyy")</dd>
+        <dt>Closing Date</dt>
+        <dd>
+            @Model.ExpiryDate.ToString("dd/MM/yyyy HH:mm")
+            <span class="countdown" id="countdown" data-expiry="@Model.ExpiryDate.ToString("yyyy-MM-ddTHH:mm:ss")"></span>
+        </dd>
         <dt>Views</dt>
         <dd>@Model.ViewCount</dd>
         <dt>Description</dt>
@@ -37,3 +46,31 @@
     <button data-get="/JobSearch/Map?location=@Model.Location">View on Map</button>
     <button data-get="/JobSearch/Index">Back</button>
 </p>
+
+@section foot {
+    <script>
+        // @@ts-nocheck (editor only: jQuery is loaded by the layout)
+        // Live countdown to the closing date
+        (() => {
+            const el = document.getElementById('countdown');
+            const end = new Date(el.dataset.expiry);
+
+            const tick = () => {
+                let s = Math.floor((end - new Date()) / 1000);
+
+                if (s <= 0) {
+                    el.textContent = '(Closed)';
+                    return;
+                }
+
+                const d = Math.floor(s / 86400);
+                const h = Math.floor(s % 86400 / 3600);
+                const m = Math.floor(s % 3600 / 60);
+                el.textContent = `(${d}d ${h}h ${m}m ${s % 60}s left)`;
+                setTimeout(tick, 1000);
+            };
+
+            tick();
+        })();
+    </script>
+}

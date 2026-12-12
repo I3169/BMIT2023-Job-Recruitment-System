@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BMIT2023_As._Job_Recruitment_System.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20261211131949_Initial")]
+    [Migration("20261212044244_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -27,11 +27,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Address", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Address1")
                         .IsRequired()
@@ -46,8 +44,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("CompanyId")
-                        .HasColumnType("int");
+                    b.Property<string>("CompanyId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Country")
                         .IsRequired()
@@ -78,14 +77,14 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.ApplicationDocument", b =>
                 {
-                    b.Property<int>("DocumentId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("DocumentId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocumentId"));
-
-                    b.Property<int>("ApplicationId")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("DocumentName")
                         .IsRequired()
@@ -114,11 +113,13 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.BranchContact", b =>
                 {
-                    b.Property<int>("CompanyId")
-                        .HasColumnType("int");
+                    b.Property<string>("CompanyId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    b.Property<int>("AddressId")
-                        .HasColumnType("int");
+                    b.Property<string>("AddressId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -144,11 +145,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Education", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
@@ -163,8 +162,10 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("JobSeekerId")
-                        .HasColumnType("int");
+                    b.Property<string>("JobSeekerId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Qualification")
                         .IsRequired()
@@ -183,11 +184,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Employment", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("CompanyName")
                         .IsRequired()
@@ -201,8 +200,10 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("JobSeekerId")
-                        .HasColumnType("int");
+                    b.Property<string>("JobSeekerId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Position")
                         .IsRequired()
@@ -221,11 +222,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Industry", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
@@ -243,20 +242,22 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Interview", b =>
                 {
-                    b.Property<int>("InterviewId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("InterviewId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InterviewId"));
-
-                    b.Property<int>("ApplicationId")
-                        .HasColumnType("int");
+                    b.Property<string>("ApplicationId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("BookedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("SlotId")
-                        .HasColumnType("int");
+                    b.Property<string>("SlotId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -270,14 +271,14 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.InterviewSlot", b =>
                 {
-                    b.Property<int>("SlotId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("SlotId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SlotId"));
-
-                    b.Property<int>("CompanyId")
-                        .HasColumnType("int");
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("EndDateTime")
                         .HasColumnType("datetime2");
@@ -310,14 +311,14 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Job", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CompanyId")
-                        .HasColumnType("int");
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -384,17 +385,17 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.JobApplication", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("JobId")
-                        .HasColumnType("int");
+                    b.Property<string>("JobId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Remarks")
                         .HasMaxLength(500)
@@ -405,8 +406,10 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("Id");
 
@@ -419,11 +422,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Payment", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<decimal>("Amount")
                         .HasPrecision(10, 2)
@@ -445,8 +446,10 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("SubscriptionId")
-                        .HasColumnType("int");
+                    b.Property<string>("SubscriptionId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("TransactionId")
                         .IsRequired()
@@ -462,11 +465,13 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.RecentlyViewedJob", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    b.Property<int>("JobId")
-                        .HasColumnType("int");
+                    b.Property<string>("JobId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("ViewedDateTime")
                         .HasColumnType("datetime2");
@@ -478,11 +483,13 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.SavedJob", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<string>("UserId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    b.Property<int>("JobId")
-                        .HasColumnType("int");
+                    b.Property<string>("JobId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("SavedDate")
                         .HasColumnType("datetime2");
@@ -496,14 +503,14 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Subscription", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CompanyId")
-                        .HasColumnType("int");
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -511,8 +518,10 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PlanId")
-                        .HasColumnType("int");
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -522,8 +531,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("SubscriptionPlanId")
-                        .HasColumnType("int");
+                    b.Property<string>("SubscriptionPlanId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("Id");
 
@@ -536,11 +546,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.SubscriptionPlan", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
@@ -576,14 +584,13 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.Tag", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CompanyId")
-                        .HasColumnType("int");
+                    b.Property<string>("CompanyId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .HasMaxLength(200)
@@ -603,11 +610,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("BMIT2023_As._Job_Recruitment_System.Models.User", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("AccountStatus")
                         .IsRequired()
@@ -662,11 +667,11 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("JobTag", b =>
                 {
-                    b.Property<int>("JobsId")
-                        .HasColumnType("int");
+                    b.Property<string>("JobsId")
+                        .HasColumnType("nvarchar(10)");
 
-                    b.Property<int>("TagsId")
-                        .HasColumnType("int");
+                    b.Property<string>("TagsId")
+                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("JobsId", "TagsId");
 
@@ -677,11 +682,11 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
 
             modelBuilder.Entity("TagUser", b =>
                 {
-                    b.Property<int>("TagsId")
-                        .HasColumnType("int");
+                    b.Property<string>("TagsId")
+                        .HasColumnType("nvarchar(10)");
 
-                    b.Property<int>("UsersId")
-                        .HasColumnType("int");
+                    b.Property<string>("UsersId")
+                        .HasColumnType("nvarchar(10)");
 
                     b.HasKey("TagsId", "UsersId");
 
@@ -698,8 +703,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int?>("IndustryId")
-                        .HasColumnType("int");
+                    b.Property<string>("IndustryId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Website")
                         .HasMaxLength(100)
@@ -714,8 +720,9 @@ namespace BMIT2023_As._Job_Recruitment_System.Migrations
                 {
                     b.HasBaseType("BMIT2023_As._Job_Recruitment_System.Models.User");
 
-                    b.Property<int?>("AddressId")
-                        .HasColumnType("int");
+                    b.Property<string>("AddressId")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<DateTime?>("DateOfBirth")
                         .HasColumnType("datetime2");

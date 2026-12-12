@@ -7,16 +7,21 @@
     string[] fields = ["Name", "Job", "Experience", "Status"];
 }
 
-@Html.Hidden("sort", "", new { form = "f" })
-@Html.Hidden("dir" , "", new { form = "f" })
+@Html.Hidden("sort", (string?)ViewBag.Sort, new { form = "f" })
+@Html.Hidden("dir" , (string?)ViewBag.Dir , new { form = "f" })
 
-<p>
+@* Current list address (filters, sort, page) used by the 30-second refresh *@
+<span id="state" hidden data-url="@Url.Action(null, new { jobId = ViewBag.JobID, status = ViewBag.Status, name = ViewBag.Name, sort = ViewBag.Sort, dir = ViewBag.Dir, page = Model.PageNumber })"></span>
+
+<p class="meta">
     @Model.Count() of @Model.TotalItemCount record(s) |
-    Page @Model.PageNumber of @Model.PageCount
+    Page @Model.PageNumber of @Model.PageCount |
+    Last refreshed @DateTime.Now.ToString("HH:mm:ss")
 </p>
 
 <table class="table">
     <tr>
+        <th></th>
         @foreach (var f in fields)
         {
             string d = "asc";
@@ -41,15 +46,22 @@
 
     @foreach (var a in Model)
     {
-        <tr>
+        <tr class="@(a.IsWaiting ? "waiting" : "")" data-checkable>
+            <td><input type="checkbox" name="ids" form="bulk" value="@a.ApplicationID"></td>
             <td>@a.Name</td>
             <td>@a.JobTitle</td>
             <td>@a.YearOfExperience yr(s)</td>
-            <td>@a.Status</td>
+            <td>
+                @a.Status
+                @if (a.IsWaiting)
+                {
+                    <br><span class="badge warn">Waiting @a.WaitingDays days</span>
+                }
+            </td>
             <td>@a.ApplicationDate.ToString("dd/MM/yyyy")</td>
             <td>
                 <button data-get="/ApplicantDashboard/Details/@a.ApplicationID">Evaluate</button>
-                <button data-post="/ApplicantDashboard/UpdateStatus/@a.ApplicationID?status=Approved">Approve</button>
+                <button data-post="/ApplicantDashboard/UpdateStatus/@a.ApplicationID?status=Hired">Hire</button>
                 <button data-post="/ApplicantDashboard/UpdateStatus/@a.ApplicationID?status=Rejected">Reject</button>
                 @if (a.ResumeFile != null)
                 {
@@ -86,4 +98,3 @@
     }),
     PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
 )
-

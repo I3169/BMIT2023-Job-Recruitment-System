@@ -1,42 +1,75 @@
 @using BMIT2023_As._Job_Recruitment_System.Models
 @model IEnumerable<JobSearchVM>
 
-@{
-    // Shared by JobSearch/Saved, Trending and Recent (Title set in controller)
-    string? from = ViewBag.From;
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
 }
 
-<p>@Model.Count() record(s)</p>
+@{
+    // Shared by JobSearch/Saved, Trending, Recent, Recommended and Nearest (Title set in controller)
+    ViewBag.Title = ViewBag.PageTitle ?? ViewBag.Title;     // _ViewStart resets Title, so the controller passes PageTitle
+    string? from = ViewBag.From;
+    string? timeLabel = ViewBag.TimeLabel;      // "Viewed" / "Saved"
+    bool autoRefresh = ViewBag.AutoRefresh == true;
+    bool hasDistance = Model.Any(j => j.DistanceKm != null);
+}
 
-<table class="table">
-    <tr>
-        <th>Title</th>
-        <th>Company</th>
-        <th>Location</th>
-        <th>Type</th>
-        <th>Salary (RM)</th>
-        <th>Views</th>
-        <th></th>
-    </tr>
+<div id="target">
+    <p class="meta">
+        @Model.Count() record(s)
+        @if (autoRefresh)
+        {
+            <text> | Last updated at @DateTime.Now.ToString("h:mm:ss tt") (refreshes every 30 seconds)</text>
+        }
+    </p>
 
-    @foreach (var j in Model)
-    {
+    <table class="table">
         <tr>
-            <td>@j.Title</td>
-            <td>@j.CompanyName</td>
-            <td>@j.Location</td>
-            <td>@j.JobType</td>
-            <td>@j.SalaryMin.ToString("N0") - @j.SalaryMax.ToString("N0")</td>
-            <td>@j.ViewCount</td>
-            <td>
-                <button data-get="/JobSearch/Details/@j.ID">Detail</button>
-                @if (from == "saved")
-                {
-                    <button data-post="/JobSearch/Bookmark/@j.ID?from=saved">Remove</button>
-                }
-            </td>
+            <th>Title</th>
+            <th>Company</th>
+            <th>Location</th>
+            <th>Type</th>
+            <th>Salary (RM)</th>
+            <th>Views</th>
+            @if (hasDistance) { <th>Distance</th> }
+            @if (timeLabel != null) { <th>@timeLabel At</th> }
+            <th></th>
         </tr>
-    }
-</table>
+
+        @foreach (var j in Model)
+        {
+            <tr>
+                <td>
+                    @j.Title<br>
+                    <partial name="_JobBadges" model="j" />
+                </td>
+                <td>@j.CompanyName</td>
+                <td>@j.Location</td>
+                <td>@j.JobType</td>
+                <td>@j.SalaryMin.ToString("N0") - @j.SalaryMax.ToString("N0")</td>
+                <td>@j.ViewCount</td>
+                @if (hasDistance) { <td>@j.DistanceKm?.ToString("N1") km</td> }
+                @if (timeLabel != null) { <td>@j.ActionTime?.ToString("dd/MM/yyyy h:mm tt")</td> }
+                <td>
+                    <button data-get="/JobSearch/Details/@j.ID">Detail</button>
+                    @if (from == "saved")
+                    {
+                        <button data-post="/JobSearch/Bookmark/@j.ID?from=saved">Remove</button>
+                    }
+                </td>
+            </tr>
+        }
+    </table>
+</div>
 
 <p><button data-get="/JobSearch/Index">Back to Search</button></p>
+
+@section foot {
+    @if (autoRefresh)
+    {
+        <script>
+            // @@ts-nocheck (editor only: jQuery is loaded by the layout)
+            setInterval(() => $('#target').load(location.href + ' #target > *'), 30000);
+        </script>
+    }
+}

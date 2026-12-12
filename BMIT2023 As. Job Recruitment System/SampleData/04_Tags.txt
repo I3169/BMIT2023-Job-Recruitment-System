@@ -1,0 +1,6 @@
+T101	IT	Information technology
+T102	Finance	Finance and accounting
+T103	Marketing	Marketing and sales
+T104	C#	C# programming
+T105	SQL	Databases
+T106	Excel	Spreadsheets
