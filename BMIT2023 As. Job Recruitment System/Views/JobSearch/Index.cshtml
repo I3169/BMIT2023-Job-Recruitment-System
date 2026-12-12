@@ -74,4 +74,27 @@
 		alert("@TempData["ApplicationSuccess"]");
 	</script>
 }
+@section foot {
+    <script>
+        // @@ts-nocheck (editor only: stops false IntelliSense errors, jQuery is loaded by the layout)
+        (() => {
+            let timer = null;
+
+            $('#f input').on('input', e => {
+                clearTimeout(timer);
+                timer = setTimeout(() => $('#f').submit(), 500);
+            });
+
+            $('#f select').on('change', e => $('#f').submit());
+
+            // Recent search chip -> search again
+            $(document).on('click', '[data-kw]', e => {
+                e.preventDefault();
+                $('#keyword').val(e.target.dataset.kw);
+                $('#f').submit();
+            });
+    
+        })();
+    </script>
+}
 
