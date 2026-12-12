@@ -1,5 +1,78 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
+﻿<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta content="width=device-width, initial-scale=1.0" name="viewport" />
+		<title>@ViewBag.Title</title>
+        <link href="/css/style.css" rel="stylesheet" />
+
+		@RenderSection("head", required: false)
+	</head>
+
+	<body>
+        <header>
+            <div class="logo">
+                <a href="/Home/Index">
+                    <img alt="Logo" src="img/logo/logo.png" />
+                </a>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li>
+                        <a asp-controller="Label" asp-action="TagManagement">
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Label" asp-action="IndustryManagement">
+                            Industry Management
+                        </a>
+                    </li>
+                    <li>
+                    <a asp-controller="Application" asp-action="History">
+                            History
+                        </a>
+                    </li>
+                    <li>
+                    <a asp-controller="Application" asp-action="ApplicationAdd">
+                            Addap
+                        </a>
+                    </li>
+                    <li>
+                        <a href="">
+                            4
+                        </a>
+                    </li>
+                    <li>
+                        <a href="">
+                            5
+                        </a>
+                    </li>
+                    <!-- The default profile image is replaced by user.js after login. -->
+                    <li class="profile-nav-item">
+                        <a class="profile-link" href="profile.html">
+                            <!-- This image is used when no logged-in profile image is available. -->
+                            <img alt="Profile" class="profile-icon" src="img/common/profile-modified.png" />
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="content">
+            <h1 class="pageHeading">@ViewBag.Title</h1>
+		    @RenderBody()
+        </div>
+        <footer>
+            <h1>
+                This is Footer
+            </h1>
+        </footer>
+
+        <script src="/lib/jquery/jquery.min.js"></script>
+        <script src="/lib/jquery-ajax-unobtrusive/jquery.unobtrusive-ajax.min.js"></script>
+        <script src="/lib/jquery-validate/jquery.validate.js"></script>
+        <script src="/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+        <script src="/js/placeholder.js"></script>
+        @RenderSection("scripts", required: false)
+	</body>
+</html>
