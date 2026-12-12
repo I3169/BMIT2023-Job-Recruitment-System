@@ -1,87 +1,76 @@
-﻿@model IReadOnlyList<AdminUserVM>
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<AdminUserVM>
 
 @{
     string search = ViewBag.Search;
     string status = ViewBag.Status;
     string sort = ViewBag.Sort;
-    int pageNumber = ViewBag.PageNumber;
-    int pageCount = ViewBag.PageCount;
-    int total = ViewBag.Total;
+    string role = ViewBag.Role;
 }
 
-<p>@total matching user(s)</p>
+<p>@Model.TotalItemCount matching user(s)</p>
 
 @if (Model.Count == 0)
 {
-    <p>No users found.</p>
+    <p class="empty-state">No users found.</p>
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>User ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Details</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var user in Model)
-            {
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
+        <table class="table">
+            <thead>
                 <tr>
-                    <td>@user.UserID</td>
-                    <td>
-                        @user.Name
-                        @if (user.IsAdmin)
-                        {
-                            <span>(Admin)</span>
-                        }
-                    </td>
-                    <td>@user.Email</td>
-                    <td>@(user.IsBlocked ? "Blocked" : "Active")</td>
-
-                    <td>
-                        <a asp-action="Detail" asp-route-id="@user.UserID">
-                            Details
-                        </a>
-                    </td>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Details</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.UserID</td>
+                        <td>@user.Name</td>
+                        <td>@user.Email</td>
+                        <td>@(user.Role == "JobSeeker" ? "Job Seeker" : user.Role)</td>
+                        <td><span class="status @(user.IsBlocked ? "status-danger" : "status-positive")">@(user.IsBlocked ? "Blocked" : "Active")</span></td>
 
-    <p>Page @pageNumber of @pageCount</p>
+                        <td>
+                            <a asp-action="Detail" asp-route-id="@user.UserID">
+                                Details
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 
-    @if (pageCount > 1)
+    <p>Page @Model.PageNumber of @Model.PageCount</p>
+
+    @if (Model.PageCount > 1)
     {
-        <div aria-label="User list pages">
-            @if (pageNumber > 1)
-            {
-                <a asp-action="Index"
-                   asp-route-search="@search"
-                   asp-route-status="@status"
-                   asp-route-sort="@sort"
-                   asp-route-page="@(pageNumber - 1)"
-                   data-ajax="true"
-                   data-ajax-update="#user-results">
-                    Previous
-                </a>
-            }
+        var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+        options.LinkToFirstPageFormat = "First";
+        options.LinkToLastPageFormat = "Last";
+        options.LinkToPreviousPageFormat = "Previous";
+        options.LinkToNextPageFormat = "Next";
 
-            @if (pageNumber < pageCount)
-            {
-                <a asp-action="Index"
-                   asp-route-search="@search"
-                   asp-route-status="@status"
-                   asp-route-sort="@sort"
-                   asp-route-page="@(pageNumber + 1)"
-                   data-ajax="true"
-                   data-ajax-update="#user-results">
-                    Next
-                </a>
-            }
-        </div>
+        var ajaxOptions = new AjaxOptions
+        {
+            HttpMethod = "get",
+            UpdateTargetId = "user-results",
+            LoadingElementId = "#user-loader"
+        };
+
+        @Html.PagedListPager(
+            Model,
+            p => Url.Action("Index", new { search, status, role, sort, page = p }),
+            PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+        )
     }
 }

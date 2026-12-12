@@ -1,34 +1,55 @@
-﻿@model IReadOnlyList<AdminUserVM>
+﻿@using X.PagedList
+@model IPagedList<AdminUserVM>
 
 @{
     ViewBag.Title = "Manage Users";
     string search = ViewBag.Search;
     string status = ViewBag.Status;
     string sort = ViewBag.Sort;
+    string role = ViewBag.Role;
 }
 
 <form asp-action="Index" method="get"
-      data-ajax="true" data-ajax-update="#user-results">
-    <label for="search">Search by user ID, name or email</label>
-    <input id="search" name="search" type="search" value="@search" />
+      data-ajax="true" data-ajax-update="#user-results"
+      data-ajax-loading="#user-loader" class="search-form card">
+    <div class="field">
+        <label for="search">Search by user ID, username or email</label>
+        <input id="search" name="search" type="search" value="@search" />
+    </div>
 
-    <label for="status">Status</label>
-    <select id="status" name="status">
-        <option value="all" selected="@(status == "all")">All</option>
-        <option value="active" selected="@(status == "active")">Active</option>
-        <option value="blocked" selected="@(status == "blocked")">Blocked</option>
-    </select>
+    <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="all" selected="@(status == "all")">All</option>
+            <option value="active" selected="@(status == "active")">Active</option>
+            <option value="blocked" selected="@(status == "blocked")">Blocked</option>
+        </select>
+    </div>
 
-    <label for="sort">Sort by</label>
-    <select id="sort" name="sort">
-        <option value="id-asc" selected="@(sort == "id-asc")">User ID ascending</option>
-        <option value="id-desc" selected="@(sort == "id-desc")">User ID descending</option>
-        <option value="name-asc" selected="@(sort == "name-asc")">Name A–Z</option>
-        <option value="name-desc" selected="@(sort == "name-desc")">Name Z–A</option>
-    </select>
+    <div class="field">
+        <label for="role">Account role</label>
+        <select id="role" name="role">
+            <option value="all" selected="@(role == "all")">All roles</option>
+            <option value="Admin" selected="@(role == "Admin")">Admin</option>
+            <option value="Employer" selected="@(role == "Employer")">Employer</option>
+            <option value="JobSeeker" selected="@(role == "JobSeeker")">Job Seeker</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+            <option value="id-asc" selected="@(sort == "id-asc")">User ID ascending</option>
+            <option value="id-desc" selected="@(sort == "id-desc")">User ID descending</option>
+            <option value="name-asc" selected="@(sort == "name-asc")">Username A–Z</option>
+            <option value="name-desc" selected="@(sort == "name-desc")">Username Z–A</option>
+        </select>
+    </div>
 
     <button type="submit">Apply</button>
-    <a asp-action="Index">Clear</a>
+    <a class="btn-secondary" asp-action="Index">Clear</a>
+    <img src="~/images/loader.gif" id="user-loader"
+         alt="Loading users" style="display: none" />
 </form>
 
 <div id="user-results" aria-live="polite">

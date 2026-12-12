@@ -58,9 +58,9 @@ public class ApplicantDashboardController(IWebHostEnvironment en) : Controller  
                                string? sort, string? dir, int page = 1)
     {
         // (1) Searching + Filtering ------------
-        ViewBag.JobID  = jobId;
+        ViewBag.JobID = jobId;
         ViewBag.Status = status = string.IsNullOrWhiteSpace(status) ? null : status;
-        ViewBag.Name   = name = name?.Trim().ToLower() ?? "";
+        ViewBag.Name = name = name?.Trim().ToLower() ?? "";
 
         var searched = Applicants
                        .Where(a => a.Name.ToLower().Contains(name) &&
@@ -69,15 +69,15 @@ public class ApplicantDashboardController(IWebHostEnvironment en) : Controller  
 
         // (2) Sorting --------------------------
         ViewBag.Sort = sort;
-        ViewBag.Dir  = dir;
+        ViewBag.Dir = dir;
 
         Func<DashboardApplicantVM, object> fn = sort switch
         {
-            "Name"       => a => a.Name,
-            "Job"        => a => a.JobTitle,
+            "Name" => a => a.Name,
+            "Job" => a => a.JobTitle,
             "Experience" => a => a.YearOfExperience,
-            "Status"     => a => a.Status,
-            _            => a => a.ApplicationDate,
+            "Status" => a => a.Status,
+            _ => a => a.ApplicationDate,
         };
 
         var sorted = dir == "asc" ?

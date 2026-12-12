@@ -36,22 +36,22 @@
 </p>
 
 <div id="target">
-    <partial name="_ApplicantList">
-    </div>
+    <partial name="_ApplicantList" />
+</div>
 
-    @section foot {
-        <script>
-            // @@ts-nocheck (editor only: stops false IntelliSense errors, jQuery is loaded by the layout)
-            (() => {
-                let timer = null;
+@section foot {
+    <script>
+        // @@ts-nocheck (editor only: stops false IntelliSense errors, jQuery is loaded by the layout)
+        (() => {
+            let timer = null;
 
-                $('#name').on('input', e => {
-                    clearTimeout(timer);
-                    timer = setTimeout(() => $('#f').submit(), 500);
-                });
+            $('#name').on('input', e => {
+                clearTimeout(timer);
+                timer = setTimeout(() => $('#f').submit(), 500);
+            });
 
-                $('#f select').on('change', e => $('#f').submit());
+            $('#f select').on('change', e => $('#f').submit());
     
-            })();
-        </script>
-    }
+        })();
+    </script>
+}

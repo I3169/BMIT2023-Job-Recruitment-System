@@ -5,8 +5,7 @@ public class AdminDashboardVM
     public int UserCount { get; set; }
     public int CompanyCount { get; set; }
 
-    // The Job Posting module has not supplied a real persisted job entity yet.
-    public int? ActiveVacancyCount { get; set; }
+    public int ActiveVacancyCount { get; set; }
 
     // Stripe TEST payments are not real earned revenue.
     public decimal TestPaymentTotal { get; set; }

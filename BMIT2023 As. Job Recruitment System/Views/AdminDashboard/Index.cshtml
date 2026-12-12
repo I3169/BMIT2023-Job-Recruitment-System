@@ -7,26 +7,6 @@
     int subscriptionMax = Math.Max(1, Math.Max(Model.ActiveNormalCount, Model.ActivePremiumCount));
 }
 
-<style>
-    .dashboard-cards {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 20px;
-    }
-
-        .dashboard-cards section {
-            border: 1px solid #aaa;
-            padding: 15px;
-            flex: 1;
-            min-width: 150px;
-        }
-
-    meter {
-        width: 160px;
-    }
-</style>
-
 <div class="dashboard-cards">
     <section>
         <h3>Total Users</h3>
@@ -37,57 +17,65 @@
         <p>@Model.CompanyCount</p>
     </section>
     <section>
-        <h3>Active Vacancies</h3>
-        <p>@(Model.ActiveVacancyCount?.ToString() ?? "Pending Job integration")</p>
+        <h3>Active Subscriptions</h3>
+        <p>@(Model.ActiveNormalCount + Model.ActivePremiumCount)</p>
     </section>
     <section>
-        <h3>Stripe TEST Payments</h3>
+        <h3>Active Public Job Postings</h3>
+        <p>@Model.ActiveVacancyCount</p>
+    </section>
+    <section>
+        <h3>TEST / Sample Payments</h3>
         <p>RM @Model.TestPaymentTotal.ToString("N2")</p>
     </section>
 </div>
 
-<p>Payment amounts below are from Stripe TEST transactions, not real revenue.</p>
+<p>Amounts include Stripe TEST transactions and optional local sample payments. They are not real revenue.</p>
 
-<h2>Monthly Stripe TEST Payments</h2>
-<table class="table">
-    <thead>
-        <tr><th>Month</th><th>Amount</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model.MonthlyPayments)
-        {
-            <tr>
-                <td>@item.Month.ToString("MMM yyyy")</td>
-                <td>
-                    <meter min="0"
-                           max="@paymentMax.ToString(CultureInfo.InvariantCulture)"
-                           value="@item.Amount.ToString(CultureInfo.InvariantCulture)"></meter>
-                    RM @item.Amount.ToString("N2")
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<h2>Monthly TEST / Sample Payments</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
+    <table class="table">
+        <thead>
+            <tr><th>Month</th><th>Amount</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.MonthlyPayments)
+            {
+                <tr>
+                    <td>@item.Month.ToString("MMM yyyy")</td>
+                    <td>
+                        <meter aria-label="Monthly TEST payment amount" min="0"
+                               max="@paymentMax.ToString(CultureInfo.InvariantCulture)"
+                               value="@item.Amount.ToString(CultureInfo.InvariantCulture)"></meter>
+                        RM @item.Amount.ToString("N2")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 <h2>Active Subscriptions</h2>
-<table class="table">
-    <thead>
-        <tr><th>Plan</th><th>Active Subscriptions</th></tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Normal (P01)</td>
-            <td>
-                <meter min="0" max="@subscriptionMax" value="@Model.ActiveNormalCount"></meter>
-                @Model.ActiveNormalCount
-            </td>
-        </tr>
-        <tr>
-            <td>Premium (P02)</td>
-            <td>
-                <meter min="0" max="@subscriptionMax" value="@Model.ActivePremiumCount"></meter>
-                @Model.ActivePremiumCount
-            </td>
-        </tr>
-    </tbody>
-</table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
+    <table class="table">
+        <thead>
+            <tr><th>Plan</th><th>Active Subscriptions</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Normal</td>
+                <td>
+                    <meter aria-label="Active Normal subscriptions" min="0" max="@subscriptionMax" value="@Model.ActiveNormalCount"></meter>
+                    @Model.ActiveNormalCount
+                </td>
+            </tr>
+            <tr>
+                <td>Premium</td>
+                <td>
+                    <meter aria-label="Active Premium subscriptions" min="0" max="@subscriptionMax" value="@Model.ActivePremiumCount"></meter>
+                    @Model.ActivePremiumCount
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

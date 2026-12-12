@@ -1,6 +1,7 @@
 ﻿using BMIT2023_As._Job_Recruitment_System.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
@@ -15,7 +16,7 @@ public class AnnouncementController(DB db) : Controller
         var announcements = db.Announcements
             .Where(a => !a.IsDeleted)
             .OrderByDescending(a => a.CreatedAt)
-            .ThenByDescending(a => a.AnnouncementID)
+            .ThenByDescending(a => a.Id)
             .ToList();
 
         return View(announcements);
@@ -30,18 +31,13 @@ public class AnnouncementController(DB db) : Controller
     [HttpPost]
     public IActionResult Create(AnnouncementVM vm)
     {
-        // [Required] also needs to reject input containing only spaces.
-        if (string.IsNullOrWhiteSpace(vm.Title))
-            ModelState.AddModelError(nameof(vm.Title), "Title is required.");
-
-        if (string.IsNullOrWhiteSpace(vm.Content))
-            ModelState.AddModelError(nameof(vm.Content), "Content is required.");
-
         if (!ModelState.IsValid)
             return View("Form", vm);
 
         db.Announcements.Add(new Announcement
         {
+            // A 20-character random string fits Announcement.Id.
+            Id = Convert.ToHexString(RandomNumberGenerator.GetBytes(10)),
             Title = vm.Title.Trim(),
             Content = vm.Content.Trim(),
             CreatedAt = DateTime.UtcNow
@@ -53,8 +49,11 @@ public class AnnouncementController(DB db) : Controller
     }
 
     [HttpGet]
-    public IActionResult Edit(int id)
+    public IActionResult Edit(string id)
     {
+        if (string.IsNullOrWhiteSpace(id))
+            return NotFound();
+
         var announcement = db.Announcements.Find(id);
 
         if (announcement == null || announcement.IsDeleted)
@@ -68,19 +67,15 @@ public class AnnouncementController(DB db) : Controller
     }
 
     [HttpPost]
-    public IActionResult Edit(int id, AnnouncementVM vm)
+    public IActionResult Edit(string id, AnnouncementVM vm)
     {
+        if (string.IsNullOrWhiteSpace(id))
+            return NotFound();
+
         var announcement = db.Announcements.Find(id);
 
         if (announcement == null || announcement.IsDeleted)
             return NotFound();
-
-        // [Required] also needs to reject input containing only spaces.
-        if (string.IsNullOrWhiteSpace(vm.Title))
-            ModelState.AddModelError(nameof(vm.Title), "Title is required.");
-
-        if (string.IsNullOrWhiteSpace(vm.Content))
-            ModelState.AddModelError(nameof(vm.Content), "Content is required.");
 
         if (!ModelState.IsValid)
             return View("Form", vm);
@@ -94,8 +89,11 @@ public class AnnouncementController(DB db) : Controller
     }
 
     [HttpPost]
-    public IActionResult Delete(int id)
+    public IActionResult Delete(string id)
     {
+        if (string.IsNullOrWhiteSpace(id))
+            return NotFound();
+
         var announcement = db.Announcements.Find(id);
 
         if (announcement == null || announcement.IsDeleted)

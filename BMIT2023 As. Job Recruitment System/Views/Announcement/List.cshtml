@@ -1,52 +1,34 @@
-﻿@model IReadOnlyList<Announcement>
+﻿@model IReadOnlyList<AnnouncementListVM>
 
 @{
     ViewBag.Title = "Announcements";
+    var loggedIn = User.Identity?.IsAuthenticated == true;
 }
 
 @if (Model.Count == 0)
 {
-    <p>No announcements are available.</p>
+    <p class="empty-state">No announcements are available.</p>
 }
 else
 {
-    <ul>
-        @foreach (var announcement in Model)
+    <div class="announcement-cards">
+        @foreach (var item in Model)
         {
-            <li>
-                <a asp-controller="PublicAnnouncement"
-                   asp-action="Detail"
-                   asp-route-id="@announcement.AnnouncementID">
-                    @announcement.Title
-                </a>
-                <span> — @announcement.CreatedAt.ToString("dd MMM yyyy")</span>
-            </li>
+            var announcement = item.Announcement;
+            <a asp-controller="PublicAnnouncement" asp-action="Detail"
+               asp-route-id="@announcement.Id"
+               class="announcement-card @(loggedIn && item.IsRead ? "is-read" : "")">
+                <div class="announcement-heading">
+                    <strong>@announcement.Title</strong>
+                    @if (loggedIn && !item.IsRead)
+                    {
+                        <span class="announcement-dot" aria-hidden="true"></span>
+                        <span class="screen-reader">Unread</span>
+                    }
+                </div>
+                <small class="text-muted">@announcement.CreatedAt.ToString("dd MMM yyyy")</small>
+                <p class="announcement-preview">@announcement.Content</p>
+            </a>
         }
-    </ul>
-}
-@* Acknowledgement is a protected POST, never a database write in GET. *@
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <form id="mark-announcements-seen"
-          asp-controller="PublicAnnouncement"
-          asp-action="MarkSeen"
-          method="post"
-          asp-antiforgery="true"
-          hidden></form>
-}
-
-@section foot {
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <script>
-            const seenForm = document.getElementById('mark-announcements-seen');
-            if (seenForm) {
-                fetch(seenForm.action, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    body: new FormData(seenForm)
-                }).catch(() => { });
-            }
-        </script>
-    }
+    </div>
 }

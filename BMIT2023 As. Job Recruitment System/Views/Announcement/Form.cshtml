@@ -6,7 +6,7 @@
     ViewBag.Title = editing ? "Edit Announcement" : "Create Announcement";
 }
 
-<form method="post" asp-antiforgery="true" class="form">
+<form method="post" asp-antiforgery="true" class="form card">
     <div asp-validation-summary="ModelOnly"></div>
 
     <label asp-for="Title"></label>
@@ -19,6 +19,6 @@
 
     <section>
         <button type="submit">@(editing ? "Save changes" : "Create")</button>
-        <a asp-action="Index">Cancel</a>
+        <a class="btn-secondary" asp-action="Index">Cancel</a>
     </section>
 </form>

@@ -4,12 +4,35 @@
     ViewBag.Title = Model.Title;
 }
 
-<p>Published @Model.CreatedAt.ToString("dd MMM yyyy")</p>
+<article class="card announcement-detail">
+    <p class="text-muted">Published @Model.CreatedAt.ToString("dd MMM yyyy")</p>
 
-<div style="white-space: pre-wrap">@Model.Content</div>
+    <div class="announcement-content">@Model.Content</div>
+</article>
 
 <p>
     <a asp-controller="PublicAnnouncement" asp-action="List">
         Back to announcements
     </a>
 </p>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form id="mark-read-form" asp-controller="PublicAnnouncement"
+          asp-action="MarkRead" method="post" asp-antiforgery="true" hidden>
+        <input type="hidden" name="id" value="@Model.Id" />
+    </form>
+}
+
+@section foot {
+    <script>
+        const form = $('#mark-read-form');
+        if (form.length) {
+            $.post(form.attr('action'), form.serialize(), data => {
+                if (data.hasUnread === false) {
+                    $('#announcement-notification').remove();
+                }
+            }, 'json');
+        }
+    </script>
+}

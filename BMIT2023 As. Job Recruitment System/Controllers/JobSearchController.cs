@@ -33,11 +33,11 @@ public class JobSearchController : Controller   // TODO DB: JobSearchController(
                                string? sort, int page = 1)
     {
         // (1) Searching + Filtering ------------
-        ViewBag.Keyword   = keyword  = keyword?.Trim().ToLower() ?? "";
-        ViewBag.Category  = category = Clean(category);
-        ViewBag.Industry  = industry = Clean(industry);
-        ViewBag.Location  = location = Clean(location);
-        ViewBag.JobType   = jobType  = Clean(jobType);
+        ViewBag.Keyword = keyword = keyword?.Trim().ToLower() ?? "";
+        ViewBag.Category = category = Clean(category);
+        ViewBag.Industry = industry = Clean(industry);
+        ViewBag.Location = location = Clean(location);
+        ViewBag.JobType = jobType = Clean(jobType);
         ViewBag.MinSalary = minSalary;
         ViewBag.MaxSalary = maxSalary;
 
@@ -48,7 +48,7 @@ public class JobSearchController : Controller   // TODO DB: JobSearchController(
                                       (category == null || j.Category == category) &&
                                       (industry == null || j.Industry == industry) &&
                                       (location == null || j.Location == location) &&
-                                      (jobType  == null || j.JobType == jobType) &&
+                                      (jobType == null || j.JobType == jobType) &&
                                       (minSalary == null || j.SalaryMax >= minSalary) &&
                                       (maxSalary == null || j.SalaryMin <= maxSalary));
 
@@ -57,9 +57,9 @@ public class JobSearchController : Controller   // TODO DB: JobSearchController(
 
         var sorted = sort switch
         {
-            "newest"  => searched.OrderByDescending(j => j.PostedDate),
+            "newest" => searched.OrderByDescending(j => j.PostedDate),
             "popular" => searched.OrderByDescending(j => j.ViewCount),
-            _         => searched.OrderByDescending(j => j.Title.ToLower().Contains(keyword))
+            _ => searched.OrderByDescending(j => j.Title.ToLower().Contains(keyword))
                                  .ThenByDescending(j => j.ViewCount),   // relevance
         };
 
@@ -84,7 +84,7 @@ public class JobSearchController : Controller   // TODO DB: JobSearchController(
         ViewBag.CategoryList = new SelectList(all.Select(j => j.Category).Distinct().OrderBy(x => x));
         ViewBag.IndustryList = new SelectList(all.Select(j => j.Industry).Distinct().OrderBy(x => x));
         ViewBag.LocationList = new SelectList(all.Select(j => j.Location).Distinct().OrderBy(x => x));
-        ViewBag.JobTypeList  = new SelectList(all.Select(j => j.JobType).Distinct().OrderBy(x => x));
+        ViewBag.JobTypeList = new SelectList(all.Select(j => j.JobType).Distinct().OrderBy(x => x));
         ViewBag.SortList = new SelectList(new[]
         {
             new { Value = "relevance", Text = "Relevance" },

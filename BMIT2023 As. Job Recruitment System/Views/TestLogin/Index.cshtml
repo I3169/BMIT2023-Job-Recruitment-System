@@ -34,8 +34,8 @@ else
         <option value="">-- Choose user --</option>
         @foreach (var user in Model)
         {
-            <option value="@user.UserID" disabled="@user.IsBlocked">
-                @user.UserID — @user.Name (@user.Role) @(user.IsBlocked ? "[BLOCKED]" : "")
+            <option value="@user.Id" disabled="@user.IsBlocked">
+                @user.Id — @user.Username (@user.Role) @(user.IsBlocked ? "[BLOCKED]" : "")
             </option>
         }
     </select>

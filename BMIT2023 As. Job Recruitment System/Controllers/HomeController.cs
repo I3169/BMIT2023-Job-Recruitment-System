@@ -11,11 +11,17 @@ public class HomeController(DB db) : Controller
         var latest = db.Announcements
             .Where(a => !a.IsDeleted)
             .OrderByDescending(a => a.CreatedAt)
-            .ThenByDescending(a => a.AnnouncementID)
+            .ThenByDescending(a => a.Id)
             .Take(3)
             .ToList();
 
         return View(latest);
+    }
+
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        return StatusCode(403, "You do not have access to this page.");
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

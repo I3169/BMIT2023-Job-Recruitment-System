@@ -1,7 +1,8 @@
 ﻿using BMIT2023_As._Job_Recruitment_System.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using BMIT2023_As._Job_Recruitment_System;
+using X.PagedList.Extensions;
 using System.Security.Claims;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
@@ -11,67 +12,73 @@ namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 public class AdminUserController(DB db) : Controller
 {
     [HttpGet]
-    public IActionResult Index(string? search, string? status, string? sort, int page = 1)
+    public IActionResult Index(string? search, string? status,
+        string? role, string? sort, int page = 1)
     {
         const int pageSize = 10;
 
         search = search?.Trim() ?? "";
         status = status is "active" or "blocked" ? status : "all";
+        role = role is "Admin" or "Employer" or "JobSeeker" ? role : "all";
         sort = sort is "id-desc" or "name-asc" or "name-desc"
             ? sort : "id-asc";
 
-        var query = db.Users.AsNoTracking();
-
-        if (search.Length > 0)
-        {
-            query = query.Where(u =>
-                u.UserID.Contains(search) ||
-                u.Name.Contains(search) ||
-                u.Email.Contains(search));
-        }
+        var query = db.Users.Where(u =>
+            u.Id.Contains(search) ||
+            u.Username.Contains(search) ||
+            u.Email.Contains(search));
 
         if (status == "active")
             query = query.Where(u => !u.IsBlocked);
         else if (status == "blocked")
             query = query.Where(u => u.IsBlocked);
 
+        if (role == "Admin")
+            query = query.Where(u => u is Admin);
+        else if (role == "Employer")
+            query = query.Where(u => u is Company);
+        else if (role == "JobSeeker")
+            query = query.Where(u => u is JobSeeker);
+
         var sorted = sort switch
         {
-            "id-desc" => query.OrderByDescending(u => u.UserID),
-            "name-asc" => query.OrderBy(u => u.Name).ThenBy(u => u.UserID),
-            "name-desc" => query.OrderByDescending(u => u.Name).ThenBy(u => u.UserID),
-            _ => query.OrderBy(u => u.UserID)
+            "id-desc" => query.OrderByDescending(u => u.Id),
+            "name-asc" => query.OrderBy(u => u.Username).ThenBy(u => u.Id),
+            "name-desc" => query.OrderByDescending(u => u.Username).ThenBy(u => u.Id),
+            _ => query.OrderBy(u => u.Id)
         };
 
-        var total = query.Count();
-        var pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
-        page = Math.Clamp(page, 1, pageCount);
+        // Keep page within a safe range for the pagination offset.
+        page = Math.Clamp(page, 1, int.MaxValue / pageSize);
 
-        var users = sorted
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(u => new AdminUserVM
+        var users = sorted.Select(u => new AdminUserVM
+        {
+            UserID = u.Id,
+            Name = u.Username,
+            Email = u.Email,
+            Role = u is Admin ? "Admin" :
+                   u is Company ? "Employer" :
+                   u is JobSeeker ? "JobSeeker" : "User",
+            IsBlocked = u.IsBlocked
+        }).ToPagedList(page, pageSize);
+
+        if (page > Math.Max(1, users.PageCount))
+            return RedirectToAction(nameof(Index), new
             {
-                UserID = u.UserID,
-                Name = u.Name,
-                Email = u.Email,
-                IsAdmin = u.Role == "Admin",
-                IsBlocked = u.IsBlocked
-            })
-            .ToList();
+                search,
+                status,
+                role,
+                sort,
+                page = Math.Max(1, users.PageCount)
+            });
 
         ViewBag.Search = search;
         ViewBag.Status = status;
+        ViewBag.Role = role;
         ViewBag.Sort = sort;
-        ViewBag.PageNumber = page;
-        ViewBag.PageCount = pageCount;
-        ViewBag.Total = total;
 
-        if (string.Equals(Request.Headers["X-Requested-With"].ToString(),
-            "XMLHttpRequest", StringComparison.OrdinalIgnoreCase))
-        {
+        if (Request.IsAjax())
             return PartialView("_UserList", users);
-        }
 
         return View(users);
     }
@@ -88,10 +95,10 @@ public class AdminUserController(DB db) : Controller
 
         var vm = new AdminUserVM
         {
-            UserID = user.UserID,
-            Name = user.Name,
+            UserID = user.Id,
+            Name = user.Username,
             Email = user.Email,
-            IsAdmin = user.Role == "Admin",
+            Role = user.Role,
             IsBlocked = user.IsBlocked
         };
 
@@ -113,7 +120,7 @@ public class AdminUserController(DB db) : Controller
 
         var currentUserID = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (user.Role == "Admin" || user.UserID == currentUserID)
+        if (user is Admin || user.Id == currentUserID)
             return BadRequest("This account cannot be blocked or unblocked.");
 
         user.IsBlocked = isBlocked.Value;
@@ -121,7 +128,6 @@ public class AdminUserController(DB db) : Controller
 
         TempData["Info"] = user.IsBlocked ? "User blocked." : "User unblocked.";
 
-        // TODO [Module 1]: Reject blocked users during login and cookie validation.
-        return RedirectToAction(nameof(Detail), new { id = user.UserID });
+        return RedirectToAction(nameof(Detail), new { id = user.Id });
     }
 }

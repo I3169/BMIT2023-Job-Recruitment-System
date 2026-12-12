@@ -27,23 +27,24 @@ public class TestLoginController(DB db, IWebHostEnvironment environment) : Contr
     {
         if (!CanUseTestLogin()) return NotFound();
 
-        var users = await db.Users.AsNoTracking()
-            .Where(u => u.Role == "Admin" || u.Role == "Employer" ||
-                        u.Role == "JobSeeker")
-            .OrderBy(u => u.Role).ThenBy(u => u.UserID)
-            .ToListAsync();
+        var users = await db.Users.ToListAsync();
 
-        return View(users);
+        var model = users
+            .Where(u => u is Admin || u is Company || u is JobSeeker)
+            .OrderBy(u => u.Role)
+            .ThenBy(u => u.Id)
+            .ToList();
+
+        return View(model);
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(string? userId)
     {
         if (!CanUseTestLogin()) return NotFound();
 
         var user = await db.Users.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.UserID == userId);
+            .FirstOrDefaultAsync(u => u.Id == userId);
 
         if (user == null)
         {
@@ -63,8 +64,8 @@ public class TestLoginController(DB db, IWebHostEnvironment environment) : Contr
 
         var claims = new List<Claim>
         {
-            new(ClaimTypes.NameIdentifier, user.UserID),
-            new(ClaimTypes.Name, user.Name),
+            new(ClaimTypes.NameIdentifier, user.Id),
+            new(ClaimTypes.Name, user.Username),
             new(ClaimTypes.Email, user.Email),
             new(ClaimTypes.Role, user.Role)
         };
@@ -76,19 +77,20 @@ public class TestLoginController(DB db, IWebHostEnvironment environment) : Contr
             new ClaimsPrincipal(identity),
             new AuthenticationProperties { IsPersistent = false });
 
-        TempData["Info"] = $"LOCAL TEST login: {user.UserID} ({user.Role}).";
+        TempData["Info"] = $"LOCAL TEST login: {user.Id} ({user.Role}).";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         if (!CanUseTestLogin()) return NotFound();
 
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        TempData["Info"] = "Test account signed out.";
-        return RedirectToAction(nameof(Index));
+        await HttpContext.SignOutAsync();
+
+        TempData["Info"] = "Logout successfully.";
+
+        return RedirectToAction("Index", "Home");
     }
 }
 #endif

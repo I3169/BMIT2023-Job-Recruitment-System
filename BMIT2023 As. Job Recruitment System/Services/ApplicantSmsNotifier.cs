@@ -11,10 +11,10 @@ public class ApplicantSmsNotifier
         return status switch
         {
             "Shortlisted" => $"Hi {name}, you have been shortlisted for {jobTitle}.",
-            "Interview"   => $"Hi {name}, you are invited to an interview for {jobTitle}.",
-            "Hired"       => $"Congratulations {name}! You are hired for {jobTitle}.",
-            "Rejected"    => $"Hi {name}, thank you for applying for {jobTitle}. You were not selected.",
-            _             => $"Hi {name}, your application for {jobTitle} is now {status}.",
+            "Interview" => $"Hi {name}, you are invited to an interview for {jobTitle}.",
+            "Hired" => $"Congratulations {name}! You are hired for {jobTitle}.",
+            "Rejected" => $"Hi {name}, thank you for applying for {jobTitle}. You were not selected.",
+            _ => $"Hi {name}, your application for {jobTitle} is now {status}.",
         };
     }
 

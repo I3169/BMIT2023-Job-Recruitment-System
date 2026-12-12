@@ -8,26 +8,26 @@
     var isAdmin = User.IsInRole("Admin");
     var isEmployer = User.IsInRole("Employer");
     var isJobSeeker = User.IsInRole("JobSeeker");
-    var isDevelopment = Environment.EnvironmentName == "Development";
+    // TestLogin is available only in a local Debug development build.
+    var canUseTestLogin = false;
+#if DEBUG
+    canUseTestLogin = Environment.EnvironmentName == "Development" &&
+        Context.Connection.RemoteIpAddress is { } remote && System.Net.IPAddress.IsLoopback(remote);
+#endif
     var page = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var title = ViewBag.Title as string;
 
-    // Keep the existing announcement notification check.
+    // Check unread announcements for the authenticated user.
     bool hasNewAnnouncements = false;
-    if (loggedIn && ViewData["AnnouncementListOpened"] is not true)
+    if (loggedIn)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!string.IsNullOrWhiteSpace(userId))
         {
-            var lastSeen = db.Users
-                .Where(u => u.UserID == userId)
-                .Select(u => u.LastSeenAnnouncementAt)
-                .FirstOrDefault();
-
             hasNewAnnouncements = db.Announcements.Any(a =>
                 !a.IsDeleted &&
-                (!lastSeen.HasValue || a.CreatedAt > lastSeen.Value));
+                !a.AnnouncementRead.Any(r => r.UserID == userId));
         }
     }
 }
@@ -44,6 +44,7 @@
     @RenderSection("head", required: false)
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <nav class="navbar" aria-label="Main navigation">
             <div class="container">
@@ -62,16 +63,18 @@
 
                         @if (isJobSeeker)
                         {
-                            <a asp-controller="JobSearch" asp-action="Saved">Saved Jobs</a>
-                            <a asp-controller="JobSearch" asp-action="Recommended">Recommended</a>
+                            <a class="@(page == "JobSearch" && action == "Saved" ? "active" : "")" asp-controller="JobSearch" asp-action="Saved">Saved Jobs</a>
+                            <a class="@(page == "JobSearch" && action == "Recommended" ? "active" : "")" asp-controller="JobSearch" asp-action="Recommended">Recommended</a>
                         }
 
                         @if (isEmployer)
                         {
-                            <a asp-controller="JobPosting" asp-action="Index">Job Postings</a>
-                            <a asp-controller="ApplicantDashboard" asp-action="Index">Applicants</a>
-                            <a class="@(page == "Subscription" || page == "Payment" ? "active" : "")"
+                            @* Job Postings and Company Profile await working teammate views. *@
+                            <a class="@(page == "ApplicantDashboard" ? "active" : "")" asp-controller="ApplicantDashboard" asp-action="Index">Applicants</a>
+                            <a class="@(page == "Subscription" && action != "PaymentHistory" && action != "Plans" ? "active" : "")"
                                asp-controller="Subscription" asp-action="MySubscription">My Subscription</a>
+                            <a class="@(page == "Payment" || (page == "Subscription" && action == "PaymentHistory") ? "active" : "")"
+                               asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
                         }
 
                         @if (isAdmin)
@@ -79,7 +82,7 @@
                             <a class="@(page == "AdminDashboard" ? "active" : "")"
                                asp-controller="AdminDashboard" asp-action="Index">Dashboard</a>
                             <a class="@(page == "AdminUser" ? "active" : "")"
-                               asp-controller="AdminUser" asp-action="Index">Users</a>
+                               asp-controller="AdminUser" asp-action="Index">Manage Users</a>
                             <a class="@(page == "Announcement" ? "active" : "")"
                                asp-controller="Announcement" asp-action="Index">Manage Announcements</a>
                             <a class="@(page == "SubscriptionPlan" ? "active" : "")"
@@ -88,7 +91,7 @@
 
                         @if (!loggedIn)
                         {
-                            <a asp-controller="Subscription" asp-action="Plans">Plans</a>
+                            <a asp-controller="Subscription" asp-action="Plans">Subscription Plans</a>
                         }
 
                         <a class="@(page == "PublicAnnouncement" ? "active" : "")"
@@ -96,8 +99,10 @@
                             Announcements
                             @if (hasNewAnnouncements)
                             {
-                                <span class="unread" title="New announcements"></span>
-                                <span class="screen-reader">New announcements available</span>
+                                <span id="announcement-notification">
+                                    <span class="unread" aria-hidden="true"></span>
+                                    <span class="screen-reader">Unread announcements available</span>
+                                </span>
                             }
                         </a>
                     </div>
@@ -108,21 +113,21 @@
                             <span class="username">@(User.Identity?.Name ?? "Account")</span>
 
                             @* Replace TestLogin with Account/Logout when Module 1 is ready. *@
-                            @if (isDevelopment)
+                            @if (canUseTestLogin)
                             {
                                 <form asp-controller="TestLogin" asp-action="Logout" method="post" asp-antiforgery="true">
                                     <button type="submit" class="sign-button">Sign out</button>
                                 </form>
                             }
                         }
-                        else if (isDevelopment)
+                        else if (canUseTestLogin)
                         {
-                            <a class="sign-button" asp-controller="TestLogin" asp-action="Index">Sign in</a>
+                            <a class="sign-button" asp-controller="TestLogin" asp-action="Index">Test sign in</a>
                         }
                         else
                         {
-                            @* Account/Login is pending your teammate's authentication module. *@
-                            <a class="sign-button" asp-controller="Account" asp-action="Login">Sign in</a>
+                            @* Account/Login and Register will be linked after Module 1 integration. *@
+                            <span class="account-note">Sign-in unavailable</span>
                         }
                     </div>
                 </div>
@@ -130,7 +135,7 @@
         </nav>
     </header>
 
-    <main class="page">
+    <main class="page" id="main-content">
         @if (TempData["Info"] is string message && !string.IsNullOrWhiteSpace(message))
         {
             <p class="notice" role="status">@message</p>
@@ -170,3 +175,4 @@
     @RenderSection("foot", required: false)
 </body>
 </html>
+

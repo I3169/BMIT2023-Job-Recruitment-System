@@ -2,78 +2,52 @@
 
 @{
     ViewBag.Title = "Payment Receipt";
+    ViewData["HidePageTitle"] = true;
 }
-
-<style>
-    .receipt {
-        max-width: 700px;
-        margin: 20px auto;
-        padding: 24px;
-        border: 1px solid #ccc;
-    }
-
-        .receipt th, .receipt td {
-            text-align: left;
-            padding: 9px;
-        }
-
-        .receipt table {
-            width: 100%;
-        }
-
-    .receipt-actions {
-        margin: 16px 0;
-    }
-
-    @@media print {
-        header, nav, footer, .receipt-actions {
-            display: none !important;
-        }
-
-        .receipt {
-            border: none;
-            margin: 0;
-        }
-    }
-</style>
 
 <div class="receipt">
     <h2>Electronic Receipt — TEST</h2>
-    <p>Job Recruitment System</p>
+    <p class="receipt-brand">JobPls</p>
+    @if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
+    {
+        <p><strong>Local sample receipt — not a Stripe-verified payment.</strong></p>
+    }
     <p><strong>Receipt reference:</strong> @Model.PaymentID</p>
 
     <table>
-        <tr><th>Company</th><td>@Model.CompanyName</td></tr>
-        <tr><th>Product</th><td>@Model.PlanName (@Model.PlanID)</td></tr>
-        @if (Model.PlanID == "P03")
-        {
-            <tr><th>Extra slots purchased</th><td>@Model.SlotQuantity</td></tr>
-        }
+        <tr><th>Company</th><td>@Model.Company.CompanyName</td></tr>
+        <tr><th>Product</th><td>@Model.Plan.Name (@Model.PlanID)</td></tr>
         <tr><th>Payment date (UTC)</th><td>@Model.PaidAtUtc?.ToString("dd MMM yyyy HH:mm")</td></tr>
         <tr><th>Payment status</th><td>Paid</td></tr>
         <tr><th>Total paid</th><td><strong>RM @Model.Amount.ToString("N2")</strong></td></tr>
     </table>
 
-    @if (Model.FulfilledAtUtc.HasValue)
+    @if (Model.Subscription is { } term)
     {
-        <p>Payment confirmed and purchase applied.</p>
+        <p>@(string.IsNullOrWhiteSpace(Model.StripeSessionID) ? "Sample subscription record." : "Payment confirmed and subscription purchased.")</p>
+        <p><strong>Starts (UTC):</strong> @term.StartAtUtc.ToString("dd MMM yyyy HH:mm")</p>
+        <p><strong>Ends (UTC):</strong> @term.EndAtUtc.ToString("dd MMM yyyy HH:mm")</p>
     }
     else
     {
         <p><strong>Payment received; purchase awaiting administrator review.</strong></p>
     }
 
-    <p><small>Stripe TEST transaction — no real money was charged. This is not a tax invoice.</small></p>
+    <p><small>@(string.IsNullOrWhiteSpace(Model.StripeSessionID) ? "Local sample only — not verified by Stripe." : "Stripe TEST transaction — no real money was charged.") This is not a tax invoice.</small></p>
 </div>
 
-<div class="receipt-actions">
+<div class="receipt-actions actions">
     <button type="button" onclick="window.print()">Print / Save as PDF</button>
 
-    @if (!Model.ReceiptEmailSentAtUtc.HasValue)
+    @if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
+    {
+        <span>Sample receipts are not emailed.</span>
+    }
+    else if (!Model.ReceiptEmailSentAtUtc.HasValue)
     {
         <form asp-controller="Payment" asp-action="EmailReceipt" asp-route-id="@Model.PaymentID"
-              method="post" asp-antiforgery="true" style="display:inline">
-            <button type="submit">Email My Receipt</button>
+              method="post" asp-antiforgery="true" class="inline-form">
+            <button class="btn-secondary" type="submit">Email My Receipt</button>
         </form>
     }
     else
@@ -81,5 +55,5 @@
         <span>Receipt email sent.</span>
     }
 
-    <a asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
+    <a class="btn-secondary" asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
 </div>

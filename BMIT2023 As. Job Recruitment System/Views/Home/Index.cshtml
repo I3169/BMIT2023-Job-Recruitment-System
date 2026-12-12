@@ -1,26 +1,53 @@
 ﻿@model IReadOnlyList<Announcement>
-
 @{
     ViewBag.Title = "Home";
+    ViewData["HidePageTitle"] = true;
 }
-
-<h2>Latest Announcements</h2>
-@if (Model.Count == 0)
-{
-    <p>No announcements are available.</p>
-}
-else
-{
-    <ul>
-        @foreach (var announcement in Model)
-        {
-            <li>
-                <a asp-controller="PublicAnnouncement"
-                   asp-action="Detail"
-                   asp-route-id="@announcement.AnnouncementID">@announcement.Title</a>
-                <span> — @announcement.CreatedAt.ToString("dd MMM yyyy")</span>
-            </li>
-        }
-    </ul>
-}
-<p><a asp-controller="PublicAnnouncement" asp-action="List">View all announcements</a></p>
+<section class="card home-search">
+    <h1>Find jobs in Malaysia</h1>
+    <p class="text-muted">Search by job title or keyword and preferred location.</p>
+    <form asp-controller="JobSearch" asp-action="Index" method="get" class="search-form">
+        <div class="field">
+            <label for="keyword">Job title or keyword</label>
+            <input id="keyword" name="keyword" type="search" placeholder="e.g. Software Developer" />
+        </div>
+        <div class="field">
+            <label for="location">Location</label>
+            <select id="location" name="location">
+                <option value="">All locations</option>
+                <option>Kuala Lumpur</option>
+                <option>Penang</option>
+                <option>Johor Bahru</option>
+            </select>
+        </div>
+        <button type="submit">Search Jobs</button>
+    </form>
+</section>
+<section class="page-section">
+    <div class="section-heading"><h2>Recent job vacancies</h2><a asp-controller="JobSearch" asp-action="Index">Browse jobs</a></div>
+    @* No persisted job entity yet. Do not display prototype jobs as live vacancies. *@
+    <p class="empty-state">Live vacancies are not available yet. The job search is currently a development preview.</p>
+</section>
+<section class="page-section">
+    <div class="section-heading"><h2>Latest announcements</h2><a asp-controller="PublicAnnouncement" asp-action="List">View all</a></div>
+    @if (Model.Count == 0)
+    {
+        <p class="empty-state">No announcements are available.</p>
+    }
+    else
+    {
+        <ul class="announcement-list">
+            @foreach (var announcement in Model)
+            {
+                <li>
+                    <a asp-controller="PublicAnnouncement" asp-action="Detail" asp-route-id="@announcement.Id">@announcement.Title</a>
+                    <span class="text-muted">@announcement.CreatedAt.ToString("dd MMM yyyy")</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+<section class="card employer-promotion page-section">
+    <div><h2>Hiring employees?</h2><p>Compare monthly recruitment plans and job posting allowances.</p></div>
+    <a class="btn-primary" asp-controller="Subscription" asp-action="Plans">View Subscription Plans</a>
+</section>

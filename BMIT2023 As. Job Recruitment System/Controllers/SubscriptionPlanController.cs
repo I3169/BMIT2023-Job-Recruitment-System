@@ -8,12 +8,12 @@ namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 [Authorize(Roles = "Admin")]
 public class SubscriptionPlanController(DB db) : Controller
 {
-    // Only P01 and P02 are available for new subscriptions.
+    // Only Normal and Premium are available for new subscriptions.
     public IActionResult Index()
     {
         var plans = db.SubscriptionPlans
-            .Where(p => p.PlanID == "P01" || p.PlanID == "P02")
-            .OrderBy(p => p.PlanID)
+            .Where(p => p.Id == "Normal" || p.Id == "Premium")
+            .OrderBy(p => p.Id)
             .ToList();
 
         return View(plans);
@@ -23,7 +23,7 @@ public class SubscriptionPlanController(DB db) : Controller
     [HttpGet]
     public IActionResult Edit(string? id)
     {
-        if (id is not ("P01" or "P02"))
+        if (id is not ("Normal" or "Premium"))
             return NotFound();
 
         var plan = db.SubscriptionPlans.Find(id);
@@ -44,7 +44,7 @@ public class SubscriptionPlanController(DB db) : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Edit(string? id, SubscriptionPlanVM vm)
     {
-        if (id is not ("P01" or "P02"))
+        if (id is not ("Normal" or "Premium"))
             return NotFound();
 
         var plan = db.SubscriptionPlans.Find(id);
