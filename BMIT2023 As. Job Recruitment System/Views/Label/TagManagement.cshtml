@@ -22,10 +22,3 @@
 <div id="target">
 	<partial name="_TagTable" />
 </div>
-
-@if (!string.IsNullOrWhiteSpace(TempData["undeletedTags"] as string))
-{
-	<script>
-		alert("The following tags are not deleted as they are still used by some jobs: @TempData["undeletedTags"]");
-	</script>
-}
