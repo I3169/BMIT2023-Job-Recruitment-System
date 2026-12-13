@@ -1,0 +1,73 @@
+﻿@using BMIT2023_As._Job_Recruitment_System
+@model BMIT2023_As._Job_Recruitment_System.Models.Job
+
+@{
+    ViewData["Title"] = "Job Details";
+}
+
+<h1>Job Details</h1>
+
+<h2>@Model.Title</h2>
+@if (ViewBag.IsPremium == true)
+{
+    <span class="status status-positive">Premium Company</span>
+}
+
+<table class="table">
+    <tr>
+        <th>Description</th>
+        <td>@Model.Description</td>
+    </tr>
+    <tr>
+        <th>Requirements</th>
+        <td>@Model.Requirements</td>
+    </tr>
+    <tr>
+        <th>Minimum Salary</th>
+        <td>RM @Model.SalaryMin.ToString("N2")</td>
+    </tr>
+    <tr>
+        <th>Maximum Salary</th>
+        <td>RM @Model.SalaryMax.ToString("N2")</td>
+    </tr>
+    <tr>
+        <th>Location</th>
+        <td>@Model.Location</td>
+    </tr>
+    <tr>
+        <th>Vacancies</th>
+        <td>@Model.Vacancies</td>
+    </tr>
+    <tr>
+        <th>Status</th>
+        <td>@Model.EffectiveJobStatus(DateTime.Now)</td>
+    </tr>
+    <tr>
+        <th>Posted Date</th>
+        <td>@Model.PostedDate.ToString("dd MMM yyyy")</td>
+    </tr>
+
+    <tr>
+        <th>Expiry Date</th>
+        <td>@Model.ExpiryDate.ToString("dd MMM yyyy")</td>
+    </tr>
+
+    <tr>
+        <th>Industry</th>
+        <td>@Model.Category?.Industry?.Name</td>
+    </tr>
+
+    <tr>
+        <th>Category</th>
+        <td>@Model.Category?.Name</td>
+    </tr>
+
+    <tr>
+        <th>Tags</th>
+        <td>@string.Join(", ", Model.Tag.Select(t => t.Name))</td>
+    </tr>
+</table>
+
+<a asp-action="Index">
+    Back to List
+</a>

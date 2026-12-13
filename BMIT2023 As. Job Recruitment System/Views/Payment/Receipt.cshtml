@@ -57,3 +57,76 @@
 
     <a class="btn-secondary" asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
 </div>
+
+@section head {
+    <style>
+        .receipt {
+            max-width: 760px;
+            margin: 0;
+            padding: 24px;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+            font-variant-numeric: tabular-nums;
+        }
+
+            .receipt h2 {
+                margin-top: 0;
+            }
+
+        .receipt-brand {
+            color: #64748B;
+        }
+
+        .receipt table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .receipt th, .receipt td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #E2E8F0;
+            overflow-wrap: anywhere;
+        }
+
+        .receipt table + p {
+            margin-top: 16px;
+        }
+
+        .receipt-actions {
+            margin-top: 16px;
+        }
+
+        @@media (max-width: 700px) {
+            .receipt {
+                padding: 16px;
+            }
+
+                .receipt table {
+                    table-layout: fixed;
+                }
+
+                .receipt th {
+                    width: 40%;
+                }
+        }
+
+        @@media print {
+            .receipt-actions {
+                display: none !important;
+            }
+
+            .receipt {
+                border: none;
+                max-width: none;
+                padding: 0;
+            }
+
+                .receipt tr {
+                    break-inside: avoid;
+                }
+        }
+    </style>
+}

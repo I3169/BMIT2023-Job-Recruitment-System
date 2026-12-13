@@ -1,0 +1,212 @@
+﻿@model ApplicationInfo
+@{
+    ViewBag.Title = "Application Infomation";
+    var job = Model.Job!; // The controller loads the vacancy before rendering.
+}
+@section head {
+    <style>
+        .job-card p {
+            margin: 0 0 8px;
+        }
+    </style>
+    <link href="/css/apply.css" rel="stylesheet" />
+}
+
+<div class="apply-page">
+
+    <div class="page-shell">
+
+        <div class="page-heading">
+            <div>
+                <h1>Apply for this job</h1>
+                <p class="heading-copy">You're one step closer to your next opportunity.</p>
+            </div>
+        </div>
+
+        <div class="application-layout">
+            <section class="form-column">
+                <form class="application-form" asp-controller="Application" asp-action="ApplicationAdd" method="post" enctype="multipart/form-data">
+                    @* Keep the job ID and display validation errors. *@
+                    <input type="hidden" name="jobId" value="@Model.Job?.Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <section class="form-section">
+                        <div class="section-heading">
+                            <div>
+                                <h2>Personal information</h2>
+                                <p>Tell the employer a little about yourself. <a asp-controller="Profile" asp-action="Edit">Update your profile information</a>.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.FirstName">First name</label>
+                                <input asp-for="ApplicantInfo.FirstName" placeholder="Enter your first name" readonly />
+                                <span asp-validation-for="ApplicantInfo.FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.LastName">Last name</label>
+                                <input asp-for="ApplicantInfo.LastName" placeholder="Enter your kast name" readonly />
+                                <span asp-validation-for="ApplicantInfo.LastName" class="text-danger"></span>
+                            </div>
+
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.Email">Email address</label>
+                                <input asp-for="ApplicantInfo.Email" type="email" placeholder="name@example.com" readonly />
+                                <span asp-validation-for="ApplicantInfo.Email" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.PhoneNumber">Mobile number</label>
+                                <div class="phone-input">
+                                    <span class="phone-prefix">🇲🇾 +60</span>
+                                    <input asp-for="ApplicantInfo.PhoneNumber" type="tel" placeholder="12 345 6789" readonly />
+                                    <span asp-validation-for="ApplicantInfo.PhoneNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.DateOfBirth">Date of birth</label>
+                                <input asp-for="ApplicantInfo.DateOfBirth" type="date" readonly />
+                                <span asp-validation-for="ApplicantInfo.DateOfBirth" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.Gender">Gender</label>
+                                <select asp-for="ApplicantInfo.Gender" readonly>
+                                    <option value="">Select gender</option>
+                                    <option>Female</option>
+                                    <option>Male</option>
+                                </select>
+                                <span asp-validation-for="ApplicantInfo.Gender" class="text-danger"></span>
+                            </div>
+
+                            <div class="field full-width">
+                                <label asp-for="ApplicantInfo.Address">Current address</label>
+                                <input asp-for="ApplicantInfo.Address" placeholder="Street address, building, or area" readonly />
+                                <span asp-validation-for="ApplicantInfo.Address" class="text-danger"></span>
+                            </div>
+
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.City">City</label>
+                                <input asp-for="ApplicantInfo.City" placeholder="e.g. Kuala Lumpur" />
+                                <span asp-validation-for="ApplicantInfo.City" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.State">State</label>
+                                <select asp-for="ApplicantInfo.State" readonly>
+                                    <option value="">Select state</option>
+                                    <option>Johor</option>
+                                    <option>Kedah</option>
+                                    <option>Kelantan</option>
+                                    <option>Melaka</option>
+                                    <option>Negeri Sembilan</option>
+                                    <option>Pahang</option>
+                                    <option>Penang</option>
+                                    <option>Perak</option>
+                                    <option>Perlis</option>
+                                    <option>Sabah</option>
+                                    <option>Sarawak</option>
+                                    <option>Selangor</option>
+                                    <option>Terengganu</option>
+                                    <option>Kuala Lumpur</option>
+                                    <option>Putrajaya</option>
+                                    <option>Labuan</option>
+                                </select>
+                                <span asp-validation-for="ApplicantInfo.State" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.PostalCode">Postcode</label>
+                                <input asp-for="ApplicantInfo.PostalCode" inputmode="numeric" placeholder="e.g. 80000" readonly />
+                                <span asp-validation-for="ApplicantInfo.PostalCode" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.Country">Country</label>
+                                <select asp-for="ApplicantInfo.Country" readonly>
+                                    <option selected>Malaysia</option>
+                                    <option>Singapore</option>
+                                    <option>Other</option>
+                                </select>
+                                <span asp-validation-for="ApplicantInfo.Country" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-section">
+                        <div class="section-heading">
+                            <div>
+                                <h2>Professional details</h2>
+                                <p>Help the employer understand your background.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.YearOfExperience">Years of experience</label>
+                                <input asp-for="ApplicantInfo.YearOfExperience" inputmode="numeric" min="0" placeholder="e.g. 1" />
+                                <span asp-validation-for="ApplicantInfo.YearOfExperience" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.HighestEducation">Highest education</label>
+                                <select asp-for="ApplicantInfo.HighestEducation">
+                                    <option value="">Select education level</option>
+                                    <option>High school / SPM</option>
+                                    <option>Certificate</option>
+                                    <option>Diploma</option>
+                                    <option>Bachelor's degree</option>
+                                    <option>Master's degree</option>
+                                    <option>Doctorate</option>
+                                    <option>Other</option>
+                                </select>
+                                <span asp-validation-for="ApplicantInfo.HighestEducation" class="text-danger"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="ApplicantInfo.Salary">Expected monthly salary (RM)</label>
+                                <input asp-for="ApplicantInfo.Salary" type="number" min="0" step="50" placeholder="e.g. 4000" />
+                                <span asp-validation-for="ApplicantInfo.Salary" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="form-section resume-section">
+                        <div class="section-heading">
+                            <div>
+                                <h2>Upload your resume</h2>
+                                <p>Attach a current resume so the employer can review your experience.</p>
+                            </div>
+                        </div>
+                        <label class="upload-box" asp-for="ApplicantInfo.Resume">
+                            <p class="upload-main">Choose a file or drag it here</p>
+                            <input asp-for="ApplicantInfo.Resume" accept=".pdf,.doc,.docx" />
+                            <p class="upload-sub">PDF, DOC or DOCX · Maximum file size 10 MB</p>
+                            <span asp-validation-for="ApplicantInfo.Resume" class="text-danger"></span>
+                        </label>
+                        @if (ViewBag.HasProfileResume == true)
+                        {
+                            <label><input asp-for="ApplicantInfo.UseProfileResume" /> Use my current profile resume instead of uploading a file</label>
+                        }
+                        <p><a asp-controller="Profile" asp-action="Index">Manage my profile resume</a></p>
+                    </section>
+
+                    <div class="form-footer">
+                        <p class="privacy-copy">By continuing, you agree that your application information may be shared with the employer for recruitment purposes.</p>
+                        <div class="form-actions">
+                            <a class="cancel-button" href="#">Cancel</a>
+                            <button class="continue-button" type="submit">Continue <span>→</span></button>
+                        </div>
+                    </div>
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                </form>
+            </section>
+
+            <aside class="sidebar">
+                <article class="job-card">
+                    <div class="company-row">
+                        <img class="company-logo" src="/images/placeholder.jpg" width="100" height="100">
+                        <div><h3>@job.Company.CompanyName</h3></div>
+                    </div>
+                    <h4>@job.Title</h4>
+                    <div class="job-meta"><span>⌖ @job.Location </span><span>◷ Full-time</span></div>
+                    <p class="salary-range">RM @job.SalaryMin – RM @job.SalaryMax <span>/ month</span></p>
+                </article>
+            </aside>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+﻿@model EducationVM
+@{
+    ViewBag.Title = "Education";
+}
+<form asp-action="EducationForm" asp-route-id="@ViewBag.Id" method="post" class="form">
+    <div asp-validation-summary="All"></div>
+    <label asp-for="Institution">Institution</label>
+    <input asp-for="Institution" />
+    <span asp-validation-for="Institution"></span>
+    <label asp-for="Qualification">Qualification</label>
+    <input asp-for="Qualification" />
+    <span asp-validation-for="Qualification"></span>
+    <label asp-for="FieldOfStudy">FieldOfStudy</label>
+    <input asp-for="FieldOfStudy" />
+    <span asp-validation-for="FieldOfStudy"></span>
+    <label asp-for="StartDate">StartDate</label>
+    <input asp-for="StartDate" type="date" />
+    <span asp-validation-for="StartDate"></span>
+    <label asp-for="EndDate">EndDate</label>
+    <input asp-for="EndDate" type="date" />
+    <span asp-validation-for="EndDate"></span>
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>

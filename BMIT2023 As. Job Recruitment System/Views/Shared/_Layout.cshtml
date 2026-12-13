@@ -1,5 +1,6 @@
 ﻿@using System.Security.Claims
 @using BMIT2023_As._Job_Recruitment_System.Models
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @inject DB db
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 
@@ -42,6 +43,8 @@
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @RenderSection("head", required: false)
+    @* Shared token for app.js data-post buttons. *@
+    <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -63,13 +66,20 @@
 
                         @if (isJobSeeker)
                         {
+                            <a class="@(page == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index">My Profile</a>
                             <a class="@(page == "JobSearch" && action == "Saved" ? "active" : "")" asp-controller="JobSearch" asp-action="Saved">Saved Jobs</a>
                             <a class="@(page == "JobSearch" && action == "Recommended" ? "active" : "")" asp-controller="JobSearch" asp-action="Recommended">Recommended</a>
+                            <a class="@(page == "Application" ? "active" : "")" asp-controller="Application" asp-action="History">My Applications</a>
+                            <a class="@(page == "Interview" ? "active" : "")" asp-controller="Interview" asp-action="List">My Interviews</a>
                         }
 
                         @if (isEmployer)
                         {
-                            @* Job Postings and Company Profile await working teammate views. *@
+                            <a class="@(page == "Company" ? "active" : "")" asp-controller="Company" asp-action="Index">Company Profile</a>
+                            <a class="@(page == "JobPosting" ? "active" : "")" asp-controller="JobPosting" asp-action="Index">Job Postings</a>
+                            <a class="@(page == "Slot" ? "active" : "")" asp-controller="Slot" asp-action="Index">My Slots</a>
+                            <a class="@(page == "Interview" && action != "Calendar" ? "active" : "")" asp-controller="Interview" asp-action="List">Interviews</a>
+                            <a class="@(page == "Interview" && action == "Calendar" ? "active" : "")" asp-controller="Interview" asp-action="Calendar">Calendar</a>
                             <a class="@(page == "ApplicantDashboard" ? "active" : "")" asp-controller="ApplicantDashboard" asp-action="Index">Applicants</a>
                             <a class="@(page == "Subscription" && action != "PaymentHistory" && action != "Plans" ? "active" : "")"
                                asp-controller="Subscription" asp-action="MySubscription">My Subscription</a>
@@ -87,6 +97,9 @@
                                asp-controller="Announcement" asp-action="Index">Manage Announcements</a>
                             <a class="@(page == "SubscriptionPlan" ? "active" : "")"
                                asp-controller="SubscriptionPlan" asp-action="Index">Manage Plans</a>
+                            <a class="@(page == "Label" && action?.StartsWith("Industry") == true ? "active" : "")" asp-controller="Label" asp-action="IndustryManagement">Industries</a>
+                            <a class="@(page == "Label" && action?.StartsWith("Category") == true ? "active" : "")" asp-controller="Label" asp-action="CategoryManagement">Categories</a>
+                            <a class="@(page == "Label" && action?.StartsWith("Tag") == true ? "active" : "")" asp-controller="Label" asp-action="TagManagement">Tags</a>
                         }
 
                         @if (!loggedIn)
@@ -112,22 +125,18 @@
                         {
                             <span class="username">@(User.Identity?.Name ?? "Account")</span>
 
-                            @* Replace TestLogin with Account/Logout when Module 1 is ready. *@
-                            @if (canUseTestLogin)
-                            {
-                                <form asp-controller="TestLogin" asp-action="Logout" method="post" asp-antiforgery="true">
-                                    <button type="submit" class="sign-button">Sign out</button>
-                                </form>
-                            }
-                        }
-                        else if (canUseTestLogin)
-                        {
-                            <a class="sign-button" asp-controller="TestLogin" asp-action="Index">Test sign in</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                                <button type="submit" class="sign-button">Sign out</button>
+                            </form>
                         }
                         else
                         {
-                            @* Account/Login and Register will be linked after Module 1 integration. *@
-                            <span class="account-note">Sign-in unavailable</span>
+                            <a asp-controller="Account" asp-action="Register">Register</a>
+                            <a class="sign-button" asp-controller="Account" asp-action="Login">Sign in</a>
+                            @if (canUseTestLogin)
+                            {
+                                <a asp-controller="TestLogin" asp-action="Index">Test sign in</a>
+                            }
                         }
                     </div>
                 </div>

@@ -1,0 +1,57 @@
+﻿@model ProfileVM
+@{
+    ViewBag.Title = "Edit Profile";
+}
+<form asp-action="Edit" method="post" class="form">
+    <div asp-validation-summary="All"></div>
+    <label asp-for="FirstName">First name</label>
+    <input asp-for="FirstName" />
+    <span asp-validation-for="FirstName"></span>
+    <label asp-for="LastName">Last name</label>
+    <input asp-for="LastName" />
+    <span asp-validation-for="LastName"></span>
+    <label asp-for="Phone">Phone</label>
+    <input asp-for="Phone" />
+    <span asp-validation-for="Phone"></span>
+    <label asp-for="DateOfBirth">Date of birth</label>
+    <input asp-for="DateOfBirth" type="date" />
+    <span asp-validation-for="DateOfBirth"></span>
+    <label asp-for="Gender">Gender</label>
+    <input asp-for="Gender" />
+    <span asp-validation-for="Gender"></span>
+    <label asp-for="Location">Preferred job location</label>
+    <input asp-for="Location" />
+    <span asp-validation-for="Location"></span>
+    <label asp-for="PreferredSalary">Preferred salary (RM)</label>
+    <input asp-for="PreferredSalary" type="number" min="0" step="0.01" />
+    <span asp-validation-for="PreferredSalary"></span>
+    <fieldset>
+        <legend>Skills and preferences</legend>
+        @foreach (var tag in (List<Tag>)ViewBag.Tags)
+        {
+            <label><input type="checkbox" name="TagIds" value="@tag.Id" checked="@(Model.TagIds?.Contains(tag.Id) == true)" /> @tag.Name</label>
+        }
+        <span asp-validation-for="TagIds"></span>
+    </fieldset>
+    <h2>Personal address (optional)</h2>
+    <label asp-for="Address1">Street address</label>
+    <input asp-for="Address1" />
+    <span asp-validation-for="Address1"></span>
+    <label asp-for="City">City</label>
+    <input asp-for="City" />
+    <span asp-validation-for="City"></span>
+    <label asp-for="Locality">Locality</label>
+    <input asp-for="Locality" />
+    <span asp-validation-for="Locality"></span>
+    <label asp-for="State">State</label>
+    <input asp-for="State" />
+    <span asp-validation-for="State"></span>
+    <label asp-for="PostalCode">Postal code</label>
+    <input asp-for="PostalCode" />
+    <span asp-validation-for="PostalCode"></span>
+    <label asp-for="Country">Country</label>
+    <input asp-for="Country" />
+    <span asp-validation-for="Country"></span>
+    <button type="submit">Save profile</button>
+    <a asp-action="Index">Cancel</a>
+</form>

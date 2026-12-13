@@ -1,10 +1,15 @@
+global using BMIT2023_As._Job_Recruitment_System.Models;
+
 using BMIT2023_As._Job_Recruitment_System;
-using BMIT2023_As._Job_Recruitment_System.Models;
 using BMIT2023_As._Job_Recruitment_System.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+// Validate anti-forgery tokens on unsafe MVC requests.
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 
 builder.Services.AddSqlServer<DB>($@"
     Data Source=(LocalDB)\MSSQLLocalDB;
@@ -15,27 +20,45 @@ builder.Services.AddSqlServer<DB>($@"
 ");
 
 builder.Services.AddScoped<Helper>();
+builder.Services.AddScoped<EmailService>();
 
-builder.Services.AddAuthentication().AddCookie(options =>
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {
-    // Temporary local testing until Module 1 provides Account/Login.
-    if (builder.Environment.IsDevelopment())
-        options.LoginPath = "/TestLogin";
-
-    options.AccessDeniedPath = "/Home/AccessDenied";
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
     options.Events.OnValidatePrincipal = Extensions.ValidateUser;
 });
+builder.Services.AddAuthorization();
 
+// Module 1 authentication, email and session-based CAPTCHA.
+// builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+// Use the shared Smtp settings in Helper.
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<ICaptchaService, TextCaptchaService>();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddHostedService<SubscriptionReminderService>();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// Enable only after database and email integration have been verified.
+// builder.Services.AddHostedService<SubscriptionReminderService>();
 
 var app = builder.Build();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+app.UseRouting();
+app.UseSession();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapDefaultControllerRoute();
+
 app.Run();

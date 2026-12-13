@@ -1,0 +1,24 @@
+﻿@model CompanyVM
+@{
+    ViewBag.Title = "Edit Company Profile";
+}
+<form asp-action="Edit" method="post" class="form">
+    <div asp-validation-summary="All"></div>
+    <label asp-for="CompanyName">CompanyName</label>
+    <input asp-for="CompanyName" />
+    <span asp-validation-for="CompanyName"></span>
+    <label asp-for="Phone">Phone</label>
+    <input asp-for="Phone" />
+    <span asp-validation-for="Phone"></span>
+    <label asp-for="Description"></label>
+    <textarea asp-for="Description" rows="5"></textarea>
+    <span asp-validation-for="Description"></span>
+    <label asp-for="Website">Website</label>
+    <input asp-for="Website" />
+    <span asp-validation-for="Website"></span>
+    <label asp-for="IndustryId">Industry</label>
+    <select asp-for="IndustryId" asp-items="ViewBag.Industries"><option value="">Select industry</option></select>
+    <span asp-validation-for="IndustryId"></span>
+    <button type="submit">Save company</button>
+    <a asp-action="Index">Cancel</a>
+</form>

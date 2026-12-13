@@ -38,7 +38,10 @@ else
 
                     @if (p.Id == "Premium")
                     {
-                        <li class="text-muted">Premium highlighting is not yet available.</li>
+                        @* <li class="text-muted">Premium highlighting is not yet available.</li> *@
+                        <li>Premium Company badge and job highlighting</li>
+                        <li>Priority in relevance search results</li>
+                        <li>Advanced applicant filters and recruitment analytics</li>
                     }
                 </ul>
 
@@ -61,4 +64,50 @@ else
         }
 
     </div>
+}
+
+@section head {
+    <style>
+        .plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr));
+            gap: 20px;
+            max-width: 850px;
+            margin: 24px 0;
+        }
+
+        .plan-card {
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+            .plan-card.premium {
+                border-top: 3px solid #2563EB;
+            }
+
+            .plan-card h2 {
+                margin-top: 0;
+            }
+
+        .plan-price {
+            font-size: 30px;
+            color: #0F172A;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .plan-card ul {
+            flex: 1;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .plan-button {
+            align-self: flex-start;
+        }
+    </style>
 }

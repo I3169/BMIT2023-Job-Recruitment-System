@@ -1,0 +1,44 @@
+﻿@model JobPostingVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var categories = (List<Category>)ViewBag.CategoryList;
+}
+<div class="form-group mb-3">
+    <label asp-for="IndustryId">Industry</label>
+    <select asp-for="IndustryId" asp-items="ViewBag.IndustryList" class="form-control">
+        <option value="">-- Select industry --</option>
+    </select>
+    <span asp-validation-for="IndustryId" class="text-danger"></span>
+</div>
+<div class="form-group mb-3">
+    <label asp-for="CategoryId">Category</label>
+    <select asp-for="CategoryId" class="form-control">
+        <option value="">-- Select category --</option>
+        @foreach (var category in categories)
+        {
+            <option value="@category.Id" data-industry="@category.IndustryId" selected="@(category.Id == Model.CategoryId)">@category.Name</option>
+        }
+    </select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+</div>
+
+<script>
+    // @@ts-nocheck
+    // Filter categories by industry.
+    (() => {
+        const industry = document.getElementById('IndustryId');
+        const category = document.getElementById('CategoryId');
+        if (!industry || !category) return;
+        const options = Array.from(category.options).filter(o => o.value);
+        function filter() {
+            const selected = category.value;
+            category.replaceChildren(new Option('-- Select category --', ''));
+            for (const option of options) {
+                if (option.dataset.industry === industry.value) category.add(option);
+            }
+            category.value = Array.from(category.options).some(o => o.value === selected) ? selected : '';
+        }
+        industry.addEventListener('change', filter);
+        filter();
+    })();
+</script>

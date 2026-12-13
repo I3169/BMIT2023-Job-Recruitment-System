@@ -8,4 +8,12 @@
     <button data-get="/ApplicantDashboard/Index">Back</button>
 </p>
 
-<iframe src="/ApplicantDashboard/ResumeFile?file=@file" style="width: 100%; height: 600px"></iframe>
+@* Preview PDFs; download other documents. *@
+@if (System.IO.Path.GetExtension(file).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+{
+    <iframe title="Resume preview" src="/ApplicantDashboard/ResumeFile?file=@file" style="width: 100%; height: 600px"></iframe>
+}
+else
+{
+    <p>Word documents can be downloaded using the button above.</p>
+}

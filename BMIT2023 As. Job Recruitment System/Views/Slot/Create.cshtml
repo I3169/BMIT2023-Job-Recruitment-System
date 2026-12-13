@@ -1,0 +1,113 @@
+﻿@using BMIT2023_As._Job_Recruitment_System.Models
+@model SlotVM
+
+@{
+    ViewBag.Title = "Slot | Create";
+
+    // Start within 30 days range starting after today (slide 7)
+    var firstDay = DateTime.Today.AddDays(1);
+    var lastDay = DateTime.Today.AddDays(30);
+    string min = firstDay.ToString("yyyy-MM-dd") + "T00:00";
+    string max = lastDay.ToString("yyyy-MM-dd") + "T23:59";
+}
+
+<h1>@ViewBag.Title</h1>
+
+<ul>
+    <li>Start within 30 days range (@firstDay.ToString("yyyy-MM-dd") to @lastDay.ToString("yyyy-MM-dd"))</li>
+    <li>End within 15 minutes to 2 hours after Start</li>
+</ul>
+
+<form id="slotForm" asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="err"></div>
+
+    <table class="slot-form">
+        <tr>
+            <th>Interview Type</th>
+            <td>
+                <select asp-for="InterviewType" asp-items="ViewBag.ModeList"></select>
+                <span asp-validation-for="InterviewType" class="err"></span>
+            </td>
+        </tr>
+        <tr>
+            <th>Start</th>
+            <td>
+                <input asp-for="StartDateTime" type="datetime-local" min="@min" max="@max" />
+                <span asp-validation-for="StartDateTime" class="err"></span>
+            </td>
+        </tr>
+        <tr>
+            <th>End</th>
+            <td>
+                <input asp-for="EndDateTime" type="datetime-local" />
+                <span asp-validation-for="EndDateTime" class="err"></span>
+            </td>
+        </tr>
+        <tr>
+            <th>Minutes</th>
+            <td id="minutes"></td>
+        </tr>
+        <tr>
+            <th>Location</th>
+            <td>
+                <input asp-for="Location" />
+                <span asp-validation-for="Location" class="err"></span>
+            </td>
+        </tr>
+        <tr>
+            <th>Meeting Link</th>
+            <td>
+                <input asp-for="MeetingLink" />
+                <span asp-validation-for="MeetingLink" class="err"></span>
+            </td>
+        </tr>
+    </table>
+
+    <button type="submit">Save</button>
+    <button type="reset">Reset</button>
+</form>
+
+<style>
+    .slot-form th { background: #ddd; text-align: left; padding: 4px 10px; }
+    .slot-form td { padding: 2px 6px; }
+    .err { color: #c00; }
+</style>
+
+<script>
+    const pad = n => String(n).padStart(2, "0");
+
+    // Date --> "yyyy-MM-ddTHH:mm" in local time (the format datetime-local needs)
+    const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
+                     `T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+    const st = document.getElementById("StartDateTime");
+    const en = document.getElementById("EndDateTime");
+    const minutes = document.getElementById("minutes");
+
+    // 1. Start changed --> update End min/max, then adjust End if out of range
+    function updateEndRange() {
+        if (!st.value) return;
+        const s = new Date(st.value);
+        en.min = fmt(new Date(s.getTime() + 15 * 60000));    // at least 15 minutes
+        en.max = fmt(new Date(s.getTime() + 120 * 60000));   // at most 2 hours
+        if (!en.value || new Date(en.value) < new Date(en.min)) en.value = en.min;
+        if (new Date(en.value) > new Date(en.max)) en.value = en.max;
+    }
+
+    // 2. Start or End changed --> calculate and show the duration (like "Days")
+    function showMinutes() {
+        if (!st.value || !en.value) { minutes.textContent = ""; return; }
+        minutes.textContent = Math.round((new Date(en.value) - new Date(st.value)) / 60000);
+    }
+
+    st.addEventListener("input", () => { updateEndRange(); showMinutes(); });
+    en.addEventListener("input", showMinutes);
+
+    // Reset button restores the defaults, so recalculate afterwards
+    document.getElementById("slotForm").addEventListener("reset",
+        () => setTimeout(() => { updateEndRange(); showMinutes(); }));
+
+    // 3. Run once when the page loads
+    updateEndRange();
+    showMinutes();
+</script>

@@ -1,0 +1,31 @@
+﻿@{
+	ViewBag.Title = "Tag Management";
+}
+
+@section head {
+	<link href="/css/label.css" rel="stylesheet" />
+}
+<form data-ajax="true" data-ajax-update="#target">
+	<input type="search" name="name" autofocus data-trim />
+
+	<button>Search</button>
+</form>
+<br />
+
+<form asp-controller="Label" asp-action="TagAdd" method="get">
+	<button type="submit">Add</button>
+	<button type="submit" form="deletion-form">Delete</button>
+</form>
+<br />
+
+
+<div id="target">
+	<partial name="_TagTable" />
+</div>
+
+@if (!string.IsNullOrWhiteSpace(TempData["undeletedTags"] as string))
+{
+	<script>
+		alert("The following tags are not deleted as they are still used by some jobs: @TempData["undeletedTags"]");
+	</script>
+}

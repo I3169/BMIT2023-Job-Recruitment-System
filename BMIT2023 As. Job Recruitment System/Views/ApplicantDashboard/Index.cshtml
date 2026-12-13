@@ -6,6 +6,10 @@
     ViewBag.Title = "ApplicantDashboard | Dashboard";
 }
 
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
+
 <form data-ajax="true"
       data-ajax-update="#target"
       data-ajax-loading="#loader"
@@ -23,6 +27,16 @@
     @Html.DropDownList("status", (SelectList)ViewBag.StatusList, "-- All --")
     <span></span>
 
+    @if (ViewBag.IsPremium == true)
+    {
+        <label>Minimum experience (years)</label>
+        @Html.TextBox("minExperience", (int?)ViewBag.MinExperience, new { type = "number", min = 0 })
+        <span></span>
+        <label>Maximum expected salary (RM)</label>
+        @Html.TextBox("maxPreferredSalary", (decimal?)ViewBag.MaxPreferredSalary, new { type = "number", min = 0, step = "0.01" })
+        <span></span>
+    }
+
     <section>
         <button>Search</button>
         <img src="/images/loader.gif" id="loader" style="display: none">
@@ -35,13 +49,27 @@
     <a href="/ApplicantDashboard/ExportPdf">Export PDF</a>
 </p>
 
+
+@* <form method="post" action="/ApplicantDashboard/UpdateMany" id="bulk"></form>
+*@
+@* Add anti-forgery token. *@
+<form method="post" asp-controller="ApplicantDashboard" asp-action="UpdateMany" id="bulk" asp-antiforgery="true"></form>
+
+<div class="toolbar">
+    <button data-check="ids">Check All</button>
+    <button data-uncheck="ids">Uncheck All</button>
+    <button form="bulk" formaction="/ApplicantDashboard/UpdateMany?status=Shortlisted">Shortlist Checked</button>
+    <button form="bulk" formaction="/ApplicantDashboard/UpdateMany?status=Hired">Hire Checked</button>
+    <button form="bulk" formaction="/ApplicantDashboard/UpdateMany?status=Rejected">Reject Checked</button>
+</div>
+
 <div id="target">
     <partial name="_ApplicantList" />
 </div>
 
 @section foot {
     <script>
-        // @@ts-nocheck (editor only: stops false IntelliSense errors, jQuery is loaded by the layout)
+        // @@ts-nocheck
         (() => {
             let timer = null;
 
@@ -51,7 +79,13 @@
             });
 
             $('#f select').on('change', e => $('#f').submit());
-    
+
+            // Auto refresh every 30 seconds (skipped while applicants are checked)
+            setInterval(() => {
+                const url = $('#state').data('url');
+                if ($('[name=ids]:checked').length == 0 && typeof url === 'string') $('#target').load(url);
+            }, 30000);
+
         })();
     </script>
 }

@@ -1,0 +1,24 @@
+﻿@model CompanyDetailsVM
+@{
+    ViewBag.Title = Model.CompanyName;
+}
+@if (Model.IsPremium)
+{
+    <p class="status status-positive">Premium Company</p>
+}
+<p>Industry: @(Model.Industry ?? "Not specified")</p>
+<p>@Model.Description</p>
+@if (!string.IsNullOrWhiteSpace(Model.Website))
+{
+    <p><a href="@Model.Website" target="_blank" rel="noopener noreferrer">Company website</a></p>
+}
+<h2>Available jobs</h2>
+@if (Model.Jobs.Count == 0)
+{
+    <p>No vacancies currently available.</p>
+}
+@foreach (var job in Model.Jobs)
+{
+    <p><a asp-controller="JobSearch" asp-action="Details" asp-route-id="@job.Id">@job.Title</a> — @job.Location</p>
+}
+<p><a asp-controller="JobSearch" asp-action="Index">Find jobs</a></p>

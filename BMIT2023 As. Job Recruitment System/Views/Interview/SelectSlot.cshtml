@@ -1,0 +1,64 @@
+﻿@using BMIT2023_As._Job_Recruitment_System.Models
+@model List<InterviewSlot>
+
+@{
+    ViewBag.Title = "Interview | Select Slot";
+}
+
+<h1>@ViewBag.Title</h1>
+
+@if (TempData["Info"] != null)
+{
+    <p class="info">@TempData["Info"]</p>
+}
+
+@if (Model.Count == 0)
+{
+    <p>No available slots at the moment. Please check again later.</p>
+}
+else
+{
+    <table class="iv-table">
+        <tr>
+            <th>Start</th>
+            <th>End</th>
+            <th>Minutes</th>
+            <th>Type</th>
+            <th></th>
+        </tr>
+
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.StartDateTime.ToString("ddd, yyyy-MM-dd HH:mm")</td>
+                <td>@s.EndDateTime.ToString("HH:mm")</td>
+                <td>@((int)(s.EndDateTime - s.StartDateTime).TotalMinutes)</td>
+                <td>@s.InterviewType</td>
+                <td>
+                    <form asp-action="Book" method="post">
+                        <input type="hidden" name="applicationId" value="@ViewBag.ApplicationId" />
+                        <input type="hidden" name="slotId" value="@s.SlotId" />
+                        <button type="submit">Book</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+}
+
+<style>
+    .iv-table th {
+        background: #ddd;
+        text-align: left;
+        padding: 4px 10px;
+    }
+
+    .iv-table td {
+        padding: 4px 10px;
+        border-bottom: 1px solid #ccc;
+    }
+
+    .info {
+        color: #060;
+    }
+</style>

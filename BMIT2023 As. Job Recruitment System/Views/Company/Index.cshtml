@@ -1,0 +1,24 @@
+﻿@model Company
+@{
+    ViewBag.Title = "Company Profile";
+}
+<h2>@Model.CompanyName</h2>
+@if (ViewBag.IsPremium == true)
+{
+    <p class="status status-positive">Premium Company</p>
+}
+<dl>
+    <dt>Email</dt>
+    <dd>@Model.Email</dd>
+    <dt>Phone</dt>
+    <dd>@Model.Phone</dd>
+    <dt>Industry</dt>
+    <dd>@(Model.Industry?.Name ?? "Not selected")</dd>
+    <dt>Description</dt>
+    <dd>@Model.Description</dd>
+    <dt>Website</dt>
+    <dd>@Model.Website</dd>
+</dl>
+<p><a asp-action="Edit">Edit company profile</a></p>
+<p><a asp-action="Details" asp-route-id="@Model.Id">View public company profile</a></p>
+<p><a asp-controller="JobPosting" asp-action="Index">Manage job postings</a></p>

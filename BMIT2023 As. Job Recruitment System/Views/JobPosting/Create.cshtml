@@ -1,0 +1,119 @@
+﻿@using BMIT2023_As._Job_Recruitment_System.Models
+@model JobPostingVM
+
+@{
+    ViewData["Title"] = "Create Job Posting";
+}
+
+<h1>Create Job Posting</h1>
+
+<form asp-action="Create" method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Title">Job Title</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Description">Job Description</label>
+        <textarea asp-for="Description"
+                  class="form-control"
+                  rows="5"></textarea>
+        <span asp-validation-for="Description"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Requirements">Job Requirements</label>
+        <textarea asp-for="Requirements"
+                  class="form-control"
+                  rows="5"></textarea>
+        <span asp-validation-for="Requirements"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="SalaryMin">Minimum Salary (RM)</label>
+        <input asp-for="SalaryMin"
+               type="number"
+               step="0.01"
+               min="0"
+               class="form-control" />
+        <span asp-validation-for="SalaryMin"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="SalaryMax">Maximum Salary (RM)</label>
+        <input asp-for="SalaryMax"
+               type="number"
+               step="0.01"
+               min="0"
+               class="form-control" />
+        <span asp-validation-for="SalaryMax"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Location">Job Location</label>
+        <input asp-for="Location" class="form-control" />
+        <span asp-validation-for="Location"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Latitude">Latitude (optional)</label>
+        <input asp-for="Latitude" type="number" step="any" min="-90" max="90" class="form-control" />
+        <span asp-validation-for="Latitude" class="text-danger"></span>
+        <label asp-for="Longitude">Longitude (optional)</label>
+        <input asp-for="Longitude" type="number" step="any" min="-180" max="180" class="form-control" />
+        <span asp-validation-for="Longitude" class="text-danger"></span>
+        <small>Enter both coordinates to display this job on the map, or leave both blank.</small>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Vacancies">Number of Vacancies</label>
+        <input asp-for="Vacancies"
+               type="number"
+               min="1"
+               class="form-control" />
+        <span asp-validation-for="Vacancies"
+              class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="JobType">Job Type</label>
+        <input asp-for="JobType" class="form-control" />
+        <span asp-validation-for="JobType" class="text-danger"></span>
+    </div>
+    <partial name="_Classification" model="Model" />
+
+    <div class="form-group mb-3">
+        <label>Tags</label><br />
+        @{
+            var selected = (string[]?)ViewBag.SelectedTagIds ?? Array.Empty<string>();
+        }
+        @foreach (var tag in (List<Tag>)ViewBag.TagList)
+        {
+            <label style="margin-right:15px">
+                <input type="checkbox" name="selectedTagIds" value="@tag.Id"
+                       checked="@selected.Contains(tag.Id)" />
+                @tag.Name
+            </label>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Create Job
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>

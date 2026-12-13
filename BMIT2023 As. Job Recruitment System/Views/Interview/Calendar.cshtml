@@ -1,0 +1,58 @@
+﻿@using BMIT2023_As._Job_Recruitment_System.Models
+@model Dictionary<DateOnly, List<Interview>>
+
+@{
+    ViewBag.Title = "Interview | Calendar";
+    var min = (DateOnly)ViewBag.Min;
+}
+
+<h1>@ViewBag.Title</h1>
+<h2>@min.ToString("MMMM yyyy")</h2>
+
+<p>
+    <a asp-action="Calendar" asp-route-month="@min.AddMonths(-1).ToString("yyyy-MM")">&laquo; Previous</a> |
+    <a asp-action="Calendar" asp-route-month="@min.AddMonths(1).ToString("yyyy-MM")">Next &raquo;</a> |
+    <a asp-action="List">List</a>
+</p>
+
+<p>Red = has interviews. Green = nothing scheduled.</p>
+
+<table class="cal">
+    <tr>
+        <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+    </tr>
+    <tr>
+        @for (int i = 0; i < (int)min.DayOfWeek; i++)
+        {
+            <td></td>
+        }
+
+        @foreach (var (date, list) in Model.OrderBy(m => m.Key))
+        {
+            <td class="@(list.Any() ? "x" : "o")">
+                <b>@date.Day</b>
+                @foreach (var iv in list)
+                {
+                    <div>
+                        <a asp-action="Detail" asp-route-id="@iv.InterviewId">
+                            @iv.Slot.StartDateTime.ToString("HH:mm")
+                        </a>
+                    </div>
+                }
+            </td>
+
+            @if (date.DayOfWeek == DayOfWeek.Saturday)
+            {
+                @:</tr><tr>
+            }
+        }
+    </tr>
+</table>
+
+<style>
+    .cal { border-collapse: collapse; width: 100%; }
+    .cal th { background: #ddd; padding: 4px; }
+    .cal td { width: 14%; height: 80px; vertical-align: top; border: 1px solid #ccc; padding: 4px; }
+    .x { background: #f8d7da; }
+    .o { background: #d4edda; }
+</style>

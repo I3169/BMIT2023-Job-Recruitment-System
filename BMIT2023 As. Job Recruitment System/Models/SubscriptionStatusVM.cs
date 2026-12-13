@@ -2,6 +2,7 @@
 
 public class SubscriptionStatusVM
 {
+    public int ActivePostings { get; set; }
     public Subscription? Current { get; set; }
     public Subscription? Scheduled { get; set; }
     public int? DaysUntilExpiry { get; set; }

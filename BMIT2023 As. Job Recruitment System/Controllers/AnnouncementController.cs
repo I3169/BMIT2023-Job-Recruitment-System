@@ -1,6 +1,7 @@
 ﻿using BMIT2023_As._Job_Recruitment_System.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
@@ -13,7 +14,7 @@ public class AnnouncementController(DB db) : Controller
     [HttpGet]
     public IActionResult Index()
     {
-        var announcements = db.Announcements
+        var announcements = db.Announcements.AsNoTracking()
             .Where(a => !a.IsDeleted)
             .OrderByDescending(a => a.CreatedAt)
             .ThenByDescending(a => a.Id)

@@ -1,0 +1,73 @@
+﻿@using BMIT2023_As._Job_Recruitment_System.Models
+@model List<InterviewSlot>
+
+@{
+    ViewBag.Title = "Slot | Index";
+}
+
+<h1>@ViewBag.Title</h1>
+
+@if (TempData["Info"] != null)
+{
+    <p class="info">@TempData["Info"]</p>
+}
+
+<p><a asp-action="Create">Create Slot</a></p>
+
+<table class="slot-list">
+    <tr>
+        <th>Id</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>Minutes</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+
+    @foreach (var s in Model)
+    {
+        <tr>
+            <td>@s.SlotId</td>
+            <td>@s.StartDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@s.EndDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@((int)(s.EndDateTime - s.StartDateTime).TotalMinutes)</td>
+            <td>@s.InterviewType</td>
+            <td class="@(s.Status == "Booked" ? "x" : "o")">@s.Status</td>
+            <td>
+                @if (s.Status == "Available")
+                {
+                    <form asp-action="Delete" asp-route-id="@s.SlotId" method="post"
+                          onsubmit="return confirm('Delete this slot?');">
+                        <button type="submit">Delete</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+<style>
+    .slot-list th {
+        background: #ddd;
+        text-align: left;
+        padding: 4px 10px;
+    }
+
+    .slot-list td {
+        padding: 4px 10px;
+        border-bottom: 1px solid #ccc;
+    }
+
+    .x {
+        background: #f8d7da;
+    }
+    /* booked = red, like the Status page */
+    .o {
+        background: #d4edda;
+    }
+    /* available = green */
+    .info {
+        color: #060;
+    }
+</style>

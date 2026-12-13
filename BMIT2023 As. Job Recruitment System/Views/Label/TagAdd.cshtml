@@ -1,0 +1,15 @@
+﻿@{
+	ViewBag.Title = "Tag Add";
+}
+@section head {
+	<link href="/css/label.css" rel="stylesheet" />
+}
+
+<form asp-controller="Label" asp-action="TagAdd" method="post">
+	<label for="name">Name:</label>
+	<input type="text" name="name" placeholder="Enter tag name..."><br><br>
+
+	<button type="submit">Add</button>
+	<button type="reset">Reset</button>
+</form>
+<br>

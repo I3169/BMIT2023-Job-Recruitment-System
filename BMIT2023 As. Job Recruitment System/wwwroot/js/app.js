@@ -12,6 +12,10 @@ $(document).on('click', '[data-post]', e => {
     const f = $('<form>').appendTo(document.body)[0];
     f.method = 'post';
     f.action = url || location;
+    // Include the anti-forgery token with data-post requests.
+    const token = document.querySelector('meta[name="request-verification-token"]')?.content;
+    if (!token) { f.remove(); return; }
+    $('<input>', { type: 'hidden', name: '__RequestVerificationToken', value: token }).appendTo(f);
     f.submit();
 });
 
@@ -51,7 +55,7 @@ $('[data-uncheck]').on('click', e => {
 // Row checkable (AJAX-supported)
 $(document).on('click', '[data-checkable]', e => {
     if ($(e.target).closest(':input,a,label').length) return;
-    
+
     $(e.currentTarget)
         .find(':checkbox')
         .prop('checked', (i, v) => !v);

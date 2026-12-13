@@ -1,0 +1,90 @@
+﻿@model Interview
+
+@{
+    ViewBag.Title = "Interview | Detail";
+}
+
+<h1>@ViewBag.Title</h1>
+
+@if (TempData["Info"] != null)
+{
+    <p class="info">@TempData["Info"]</p>
+}
+
+<table class="iv-table">
+    <tr><th>Interview Id</th><td>@Model.InterviewId</td></tr>
+    <tr><th>Application Id</th><td>@Model.ApplicationId</td></tr>
+    <tr><th>Date</th><td>@Model.Slot.StartDateTime.ToString("dddd, yyyy-MM-dd")</td></tr>
+    <tr>
+        <th>Time</th>
+        <td>@Model.Slot.StartDateTime.ToString("HH:mm") - @Model.Slot.EndDateTime.ToString("HH:mm")</td>
+    </tr>
+    <tr><th>Type</th><td>@Model.Slot.InterviewType</td></tr>
+
+    @* Hide reusable meeting details from cancelled applicants. *@
+    @if (Model.Status == "Cancelled" && User.IsInRole("JobSeeker"))
+    {
+        <tr><th>Meeting details</th><td>Interview cancelled</td></tr>
+    }
+    else if (Model.Slot.InterviewType == "Online")
+    {
+        <tr><th>Meeting Link</th><td>@Model.Slot.MeetingLink</td></tr>
+    }
+    else
+    {
+        <tr><th>Location</th><td>@Model.Slot.Location</td></tr>
+    }
+
+    <tr><th>Status</th><td class="s-@Model.Status">@Model.Status</td></tr>
+    <tr><th>Booked At</th><td>@Model.BookedAt.ToString("yyyy-MM-dd HH:mm")</td></tr>
+</table>
+
+<p>
+    @* @if (Model.Status == "Scheduled")
+    *@
+    @* Only employers can manage scheduled interviews. *@
+    @if (User.IsInRole("Employer") && Model.Status == "Scheduled")
+    {
+        if (Model.Slot.EndDateTime <= DateTime.Now)
+        {
+            <form asp-action="Complete" asp-route-id="@Model.InterviewId" method="post" style="display:inline">
+                <button type="submit">Mark Completed</button>
+            </form>
+        }
+
+        <form asp-action="Cancel" asp-route-id="@Model.InterviewId" method="post" style="display:inline"
+              onsubmit="return confirm('Cancel this interview?');">
+            <button type="submit">Cancel Interview</button>
+        </form>
+    }
+    <a asp-action="List">Back to List</a>
+</p>
+
+<style>
+    .iv-table th {
+        background: #ddd;
+        text-align: left;
+        padding: 4px 10px;
+    }
+
+    .iv-table td {
+        padding: 4px 10px;
+        border-bottom: 1px solid #ccc;
+    }
+
+    .s-Scheduled {
+        background: #fff3cd;
+    }
+
+    .s-Completed {
+        background: #d4edda;
+    }
+
+    .s-Cancelled {
+        background: #f8d7da;
+    }
+
+    .info {
+        color: #060;
+    }
+</style>

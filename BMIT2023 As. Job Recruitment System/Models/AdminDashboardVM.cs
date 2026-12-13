@@ -1,5 +1,6 @@
 ﻿namespace BMIT2023_As._Job_Recruitment_System.Models;
 
+// Restore the admin dashboard ViewModels; applicant models have their own file.
 public class AdminDashboardVM
 {
     public int UserCount { get; set; }

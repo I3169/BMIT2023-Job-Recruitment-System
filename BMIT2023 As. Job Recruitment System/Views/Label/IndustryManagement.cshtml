@@ -1,0 +1,30 @@
+﻿@{
+	ViewBag.Title = "Industry Management";
+}
+
+@section head {
+	<link href="/css/label.css" rel="stylesheet" />
+}
+<form data-ajax="true" data-ajax-update="#target">
+	<input type="search" name="name" autofocus data-trim />
+
+	<button>Search</button>
+</form>
+<br />
+
+<form asp-controller="Label" asp-action="IndustryAdd" method="get">
+	<button type="submit">Add</button>
+	<button type="submit" form="deletion-form">Delete</button>
+</form>
+<br />
+
+<div id="target">
+	<partial name="_IndustryTable" />
+</div>
+
+@if (TempData["undeletedIndustries"] != null)
+{
+	<script>
+		alert("The following industries are not deleted as they are still used by companies or categories: @TempData["undeletedIndustries"]");
+	</script>
+}

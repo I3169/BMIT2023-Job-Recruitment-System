@@ -1,3 +1,0 @@
-﻿C001	Meridian Digital Sdn Bhd	E001
-C002	Bintang Tech Solutions Sdn Bhd	E002
-C003	Nova Analytics Sdn Bhd	E003

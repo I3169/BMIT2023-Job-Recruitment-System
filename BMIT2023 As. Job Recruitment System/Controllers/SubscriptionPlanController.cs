@@ -2,6 +2,7 @@
 using BMIT2023_As._Job_Recruitment_System.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
@@ -11,7 +12,7 @@ public class SubscriptionPlanController(DB db) : Controller
     // Only Normal and Premium are available for new subscriptions.
     public IActionResult Index()
     {
-        var plans = db.SubscriptionPlans
+        var plans = db.SubscriptionPlans.AsNoTracking()
             .Where(p => p.Id == "Normal" || p.Id == "Premium")
             .OrderBy(p => p.Id)
             .ToList();

@@ -1,19 +1,26 @@
 @using BMIT2023_As._Job_Recruitment_System.Models
 @model JobSearchVM
 
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
+
 @{
     ViewBag.Title = "JobSearch | Details";
     bool saved = ViewBag.IsSaved;
+    bool canApply = ViewBag.CanApply == true;
 }
 
 <div class="detail">
     <dl>
         <dt>Title</dt>
-        <dd>@Model.Title</dd>
+        <dd>@Model.Title <partial name="_JobBadges" model="Model" /></dd>
         <dt>Company</dt>
-        <dd>@Model.CompanyName (@Model.Industry)</dd>
+        <dd><a asp-controller="Company" asp-action="Details" asp-route-id="@Model.CompanyId">@Model.CompanyName</a> (@Model.Industry)</dd>
         <dt>Category</dt>
         <dd>@Model.Category</dd>
+        <dt>Tags</dt>
+        <dd>@string.Join(", ", Model.Tags)</dd>
         <dt>Location</dt>
         <dd>@Model.Location</dd>
         <dt>Job Type</dt>
@@ -24,6 +31,14 @@
         <dd>@Model.Vacancies</dd>
         <dt>Posted Date</dt>
         <dd>@Model.PostedDate.ToString("dd/MM/yyyy")</dd>
+        <dt>Closing Date</dt>
+        <dd>
+            @Model.ExpiryDate.ToString("dd/MM/yyyy HH:mm")
+            @if (canApply)
+            {
+                <span class="countdown" id="countdown" data-expiry="@Model.ExpiryDate.ToString("yyyy-MM-ddTHH:mm:ss")"></span>
+            }
+        </dd>
         <dt>Views</dt>
         <dd>@Model.ViewCount</dd>
         <dt>Description</dt>
@@ -32,8 +47,57 @@
 </div>
 
 <p>
-    <button data-post="/JobSearch/Bookmark/@Model.ID">@(saved ? "Remove from Saved" : "Save Job")</button>
+    @* <button data-post="/JobSearch/Bookmark/@Model.ID">@(saved ? "Remove from Saved" : "Save Job")</button>
+    *@
+    @* Show bookmarks only to job seekers. *@
+    @if (User.IsInRole("JobSeeker") && (canApply || saved))
+    {
+        <button data-post="/JobSearch/Bookmark/@Model.ID">@(saved ? "Remove from Saved" : "Save Job")</button>
+    }
     @* TODO Module 7: <button data-get="/JobApplication/Apply/@Model.ID">Apply</button> *@
+    @* <button data-get="/Application/ApplicationAdd?jobId=@Model.ID">Apply</button> *@
+    @* Only available jobs accept applications. *@
+    @if (canApply && (User.Identity?.IsAuthenticated != true || User.IsInRole("JobSeeker")))
+    {
+        <button data-get="/Application/ApplicationAdd?jobId=@Model.ID">Apply</button>
+    }
+    else if (!canApply)
+    {
+        <span>This job is no longer accepting applications.</span>
+    }
     <button data-get="/JobSearch/Map?location=@Model.Location">View on Map</button>
     <button data-get="/JobSearch/Index">Back</button>
 </p>
+
+@section foot {
+    <script>
+        // @@ts-nocheck
+        // Live countdown to the closing date
+        (() => {
+            // const el = document.getElementById('countdown')!;
+            // const end = new Date(el.dataset.expiry!);
+            // Remove TypeScript syntax from browser JavaScript.
+            const el = document.getElementById('countdown');
+            if (!el || !el.dataset.expiry) return;
+            const end = new Date(el.dataset.expiry);
+            if (Number.isNaN(end.getTime())) return;
+
+            const tick = () => {
+                let s = Math.floor((end.getTime() - Date.now()) / 1000);
+
+                if (s <= 0) {
+                    el.textContent = '(Closed)';
+                    return;
+                }
+
+                const d = Math.floor(s / 86400);
+                const h = Math.floor(s % 86400 / 3600);
+                const m = Math.floor(s % 3600 / 60);
+                el.textContent = `(${d}d ${h}h ${m}m ${s % 60}s left)`;
+                setTimeout(tick, 1000);
+            };
+
+            tick();
+        })();
+    </script>
+}

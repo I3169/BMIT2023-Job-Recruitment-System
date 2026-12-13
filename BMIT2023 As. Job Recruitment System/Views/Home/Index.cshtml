@@ -25,8 +25,8 @@
 </section>
 <section class="page-section">
     <div class="section-heading"><h2>Recent job vacancies</h2><a asp-controller="JobSearch" asp-action="Index">Browse jobs</a></div>
-    @* No persisted job entity yet. Do not display prototype jobs as live vacancies. *@
-    <p class="empty-state">Live vacancies are not available yet. The job search is currently a development preview.</p>
+    @* Recent vacancy cards are not implemented here yet. *@
+    <p><a asp-controller="JobSearch" asp-action="Index">See available vacancies</a></p>
 </section>
 <section class="page-section">
     <div class="section-heading"><h2>Latest announcements</h2><a asp-controller="PublicAnnouncement" asp-action="List">View all</a></div>
@@ -51,3 +51,58 @@
     <div><h2>Hiring employees?</h2><p>Compare monthly recruitment plans and job posting allowances.</p></div>
     <a class="btn-primary" asp-controller="Subscription" asp-action="Plans">View Subscription Plans</a>
 </section>
+
+@section head {
+    <style>
+        .page-section {
+            margin-top: 32px;
+        }
+
+        .home-search {
+            padding: 24px;
+        }
+
+            .home-search h1 {
+                margin-bottom: 8px;
+            }
+
+        .announcement-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            background: white;
+        }
+
+            .announcement-list li {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 8px 16px;
+                padding: 15px 18px;
+                border-bottom: 1px solid #E2E8F0;
+            }
+
+                .announcement-list li:last-child {
+                    border-bottom: 0;
+                }
+
+            .announcement-list a {
+                font-weight: 600;
+                overflow-wrap: anywhere;
+            }
+
+        .employer-promotion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+            .employer-promotion h2, .employer-promotion p {
+                margin: 0 0 6px;
+            }
+    </style>
+}

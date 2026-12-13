@@ -27,8 +27,15 @@
             <tr><th>Start (UTC)</th><td>@current.StartAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
             <tr><th>Expiry (UTC)</th><td>@current.EndAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
             <tr><th>Active Job Limit</th><td>@current.Payment.Plan.JobPostingLimit</td></tr>
+            <tr><th>Used Slots</th><td>@Model.ActivePostings</td></tr>
+            <tr><th>Available Slots</th><td>@Math.Max(0, current.Payment.Plan.JobPostingLimit - Model.ActivePostings)</td></tr>
         </table>
     </div>
+
+    @if (Model.ActivePostings > current.Payment.Plan.JobPostingLimit)
+    {
+        <p class="warning">Your existing jobs exceed the new plan limit. Close jobs or wait for expiry before publishing more.</p>
+    }
 
     @if (Model.Scheduled == null)
     {

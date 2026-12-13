@@ -1,5 +1,6 @@
 ﻿using BMIT2023_As._Job_Recruitment_System.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
@@ -8,7 +9,9 @@ public class HomeController(DB db) : Controller
     [HttpGet]
     public IActionResult Index()
     {
+        // Add no tracking for the read-only list.
         var latest = db.Announcements
+            .AsNoTracking()
             .Where(a => !a.IsDeleted)
             .OrderByDescending(a => a.CreatedAt)
             .ThenByDescending(a => a.Id)

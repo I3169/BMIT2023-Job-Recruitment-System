@@ -1,6 +1,10 @@
 @using BMIT2023_As._Job_Recruitment_System.Models
 @model ApplicantEvaluateVM
 
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
+
 @{
     ViewBag.Title = "ApplicantDashboard | Evaluation";
     DashboardApplicantVM a = ViewBag.Applicant;
@@ -20,13 +24,23 @@
         <dd>@a.YearOfExperience year(s)</dd>
         <dt>Location</dt>
         <dd>@a.Location</dd>
-        <dt>Preferred Salary</dt>
+        <dt>Expected Salary (at application)</dt>
         <dd>@(a.PreferredSalary?.ToString("N0") ?? "-")</dd>
         <dt>Skills</dt>
         <dd>@a.Skills</dd>
+        <dt>Current Status</dt>
+        <dd>@a.Status</dd>
         <dt>Applied On</dt>
         <dd>@a.ApplicationDate.ToString("dd/MM/yyyy")</dd>
     </dl>
+    @if (a.ScheduledInterviewId != null)
+    {
+        <a asp-controller="Interview" asp-action="Detail" asp-route-id="@a.ScheduledInterviewId">View scheduled interview</a>
+    }
+    else if (a.Status == "Shortlisted")
+    {
+        <a asp-controller="Interview" asp-action="SelectSlot" asp-route-applicationId="@a.ApplicationID" asp-route-employerId="@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)">Book interview</a>
+    }
 </div>
 
 <form method="post" class="form">
@@ -35,7 +49,7 @@
     <input type="hidden" asp-for="ApplicationID">
 
     <label asp-for="Status"></label>
-    @Html.DropDownListFor(m => m.Status, (SelectList)ViewBag.StatusList)
+    @Html.DropDownListFor(m => m.Status, (SelectList)ViewBag.StatusList, "-- Select status --")
     <span asp-validation-for="Status"></span>
 
     <label asp-for="Remarks"></label>

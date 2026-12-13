@@ -7,6 +7,7 @@ using BMIT2023_As._Job_Recruitment_System;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
+// Restore admin dashboard.
 [Authorize(Roles = "Admin")]
 public class AdminDashboardController(DB db) : Controller
 {
@@ -44,7 +45,7 @@ public class AdminDashboardController(DB db) : Controller
 
         // Active subscription statistics
         var activeCounts = db.Subscriptions
-            .Active(now)
+            .EntitledSubscriptions(now)
             .GroupBy(s => s.Payment.PlanID)
             .Select(g => new
             {
@@ -59,10 +60,8 @@ public class AdminDashboardController(DB db) : Controller
 
             CompanyCount = db.Companies.Count(),
 
-            ActiveVacancyCount = db.Jobs.Count(j =>
-                j.Status == "Active" && j.ExpiryDate > now && !j.Company.IsBlocked &&
-                db.Subscriptions.Any(s => s.Payment.CompanyID == j.CompanyId &&
-                    s.StartAtUtc <= now && now < s.EndAtUtc)),
+            // Count the same vacancies available to job seekers.
+            ActiveVacancyCount = db.AvailableJobs(DateTime.Now, now).Count(),
 
             TestPaymentTotal =
                 paid.Sum(p => (decimal?)p.Amount) ?? 0m,

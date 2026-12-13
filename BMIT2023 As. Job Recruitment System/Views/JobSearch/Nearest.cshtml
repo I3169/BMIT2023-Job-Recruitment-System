@@ -1,0 +1,34 @@
+@section head {
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
+
+@{
+    ViewBag.Title = "JobSearch | Nearest Jobs";
+}
+
+<p class="meta" id="msg">Finding your location...</p>
+<p>
+    <button id="btn">Use My Location</button>
+    <button data-get="/JobSearch/Index">Back</button>
+</p>
+
+@section foot {
+    <script>
+        // @@ts-nocheck (editor only: jQuery is loaded by the layout)
+        // Needs https or localhost, and the browser's permission
+        const go = () => {
+            if (!navigator.geolocation) {
+                $('#msg').text('Location is not supported by this browser.');
+                return;
+            }
+
+            $('#msg').text('Finding your location...');
+            navigator.geolocation.getCurrentPosition(
+                p => location = `/JobSearch/Nearest?lat=${p.coords.latitude.toFixed(6)}&lng=${p.coords.longitude.toFixed(6)}`,
+                () => $('#msg').text('Could not get your location. Please allow location access and try again.'));
+        };
+
+        $('#btn').on('click', go);
+        go();
+    </script>
+}

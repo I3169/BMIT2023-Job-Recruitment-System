@@ -16,6 +16,7 @@ public class DB(DbContextOptions options) : DbContext(options)
     public DbSet<Education> Educations { get; set; }
     public DbSet<Employment> Employments { get; set; }
     public DbSet<Industry> Industries { get; set; }
+    public DbSet<Category> Categories { get; set; }
     public DbSet<Tag> Tags { get; set; }
     public DbSet<Job> Jobs { get; set; }
     public DbSet<SavedJob> SavedJobs { get; set; }
@@ -32,6 +33,7 @@ public class DB(DbContextOptions options) : DbContext(options)
     public DbSet<Interview> Interviews { get; set; }
 }
 
+[Index(nameof(Email), IsUnique = true)]
 public class User
 {
     [Key, MaxLength(20)]
@@ -42,12 +44,26 @@ public class User
     [Required, EmailAddress, MaxLength(254)]
     public string Email { get; set; }
     public string PasswordHash { get; set; }
-    public string Phone { get; set; }
-    public string AccountStatus { get; set; }
+    public string? Phone { get; set; }
+    public string? AccountStatus { get; set; }
     public DateTime CreatedAt { get; set; }
-    public string ProfilePhoto { get; set; }
+    public string? ProfilePhoto { get; set; }
     public string Role => this is Company ? "Employer" : GetType().Name;
     public bool IsBlocked { get; set; }
+
+    // Email verification (OTP)
+    public bool EmailVerified { get; set; }
+    public string? OtpCodeHash { get; set; }
+    public DateTime? OtpExpiry { get; set; }
+    public int FailedOtpAttempts { get; set; }
+
+    // Login blocking
+    public int FailedLoginAttempts { get; set; }
+    public DateTime? LockoutEnd { get; set; }
+
+    // Password reset
+    public string? PasswordResetTokenHash { get; set; }
+    public DateTime? PasswordResetExpiry { get; set; }
 
     public List<AnnouncementRead> AnnouncementRead { get; set; } = [];
 }
@@ -57,16 +73,17 @@ public class Admin : User
 }
 public class JobSeeker : User
 {
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public DateTime DateOfBirth { get; set; }
-    public string Gender { get; set; }
-    public string Location { get; set; }
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
+    public DateTime? DateOfBirth { get; set; }
+    public string? Gender { get; set; }
+    public string? Location { get; set; }
     [Precision(10, 2)]
-    public decimal PreferredSalary { get; set; }
-    public string AddressId { get; set; }
+    public decimal? PreferredSalary { get; set; }
+    public string? ResumeFile { get; set; }
+    public string? AddressId { get; set; }
 
-    public Address Address { get; set; }
+    public Address? Address { get; set; }
     public List<Education> Education { get; set; } = [];
     public List<Employment> Experience { get; set; } = [];
     public List<Tag> Tag { get; set; } = [];
@@ -76,11 +93,11 @@ public class Company : User
 {
     [Required, MaxLength(100)]
     public string CompanyName { get; set; }
-    public string Description { get; set; }
-    public string Website { get; set; }
-    public string IndustryId { get; set; }
+    public string? Description { get; set; }
+    public string? Website { get; set; }
+    public string? IndustryId { get; set; }
 
-    public Industry Industry { get; set; }
+    public Industry? Industry { get; set; }
     public List<Address> Address { get; set; } = [];
     public List<BranchContact> BranchContact { get; set; } = [];
     public List<PaymentTransaction> PaymentTransaction { get; set; } = [];
@@ -137,7 +154,7 @@ public class Employment
     public string Position { get; set; }
     public string Description { get; set; }
     public DateTime StartDate { get; set; }
-    public DateTime EndDate { get; set; }
+    public DateTime? EndDate { get; set; }
 
     public string JobSeekerId { get; set; }
     public JobSeeker JobSeeker { get; set; }
@@ -151,6 +168,19 @@ public class Industry
     public string Description { get; set; }
 
     public List<Company> Company { get; set; } = [];
+    public List<Category> Category { get; set; } = [];
+}
+
+public class Category
+{
+    [Key, MaxLength(50)]
+    public string Id { get; set; }
+    [Required, MaxLength(100)]
+    public string Name { get; set; }
+    public string IndustryId { get; set; }
+
+    public Industry Industry { get; set; }
+    public List<Job> Job { get; set; } = [];
 }
 
 public class Tag
@@ -182,13 +212,16 @@ public class Job
     public int Vacancies { get; set; }
     public string Location { get; set; }
     public string JobType { get; set; }
-    public double Latitude { get; set; }
-    public double Longitude { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
     public string CompanyId { get; set; }
+    public string? CategoryId { get; set; }
 
+    public Category? Category { get; set; }
     [DeleteBehavior(DeleteBehavior.NoAction)]
     public Company Company { get; set; }
     public List<Tag> Tag { get; set; } = [];
+    public List<JobApplication> JobApplication { get; set; } = [];
 }
 
 [PrimaryKey("UserId", "JobId")]
@@ -321,8 +354,8 @@ public class InterviewSlot
     public DateTime StartDateTime { get; set; }
     public DateTime EndDateTime { get; set; }
     public string InterviewType { get; set; }
-    public string Location { get; set; }
-    public string MeetingLink { get; set; }
+    public string? Location { get; set; }
+    public string? MeetingLink { get; set; }
     public string Status { get; set; }
     public string CompanyId { get; set; }
     public Company Company { get; set; }
@@ -334,6 +367,7 @@ public class Interview
     public string InterviewId { get; set; }
     public string Status { get; set; }
     public DateTime BookedAt { get; set; }
+    public bool ReminderSent { get; set; }
     [ForeignKey(nameof(JobApplication))]
     public string ApplicationId { get; set; }
     public string SlotId { get; set; }

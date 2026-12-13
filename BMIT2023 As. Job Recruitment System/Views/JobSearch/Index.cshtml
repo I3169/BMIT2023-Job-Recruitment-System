@@ -3,79 +3,144 @@
 @model IPagedList<JobSearchVM>
 
 @{
-    ViewBag.Title = "JobSearch | Search";
+    ViewBag.Title = "Find Jobs";
 }
 
-<form data-ajax="true"
-      data-ajax-update="#target"
-      data-ajax-loading="#loader"
-      id="f" class="form">
+@section head {
+    <style>
+        /* Search page */
 
-    <label>Keyword</label>
-    @Html.TextBox("keyword", "", new { type = "search", autofocus = "", data_trim = "" })
-    <span></span>
+        .job-search {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
 
-    <label>Category</label>
-    @Html.DropDownList("category", (SelectList)ViewBag.CategoryList, "-- All --")
-    <span></span>
+        .search-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px 16px;
+        }
 
-    <label>Industry</label>
-    @Html.DropDownList("industry", (SelectList)ViewBag.IndustryList, "-- All --")
-    <span></span>
+            .search-fields label {
+                display: block;
+                margin-bottom: 4px;
+            }
 
-    <label>Location</label>
-    @Html.DropDownList("location", (SelectList)ViewBag.LocationList, "-- All --")
-    <span></span>
+            .search-fields input, .search-fields select {
+                width: 100%;
+            }
 
-    <label>Job Type</label>
-    @Html.DropDownList("jobType", (SelectList)ViewBag.JobTypeList, "-- All --")
-    <span></span>
+        .job-search .actions {
+            margin-top: 12px;
+        }
 
-    <label>Min Salary (RM)</label>
-    @Html.TextBox("minSalary", "", new { type = "number", min = 0 })
-    <span></span>
+        .search-links {
+            line-height: 2;
+        }
 
-    <label>Max Salary (RM)</label>
-    @Html.TextBox("maxSalary", "", new { type = "number", min = 0 })
-    <span></span>
+        #target {
+            min-width: 0;
+        }
+    </style>
+    <link rel="stylesheet" href="/css/modules6and8.css">
+}
 
-    <label>Sort By</label>
-    @Html.DropDownList("sort", (SelectList)ViewBag.SortList)
-    <span></span>
-
-    <section>
-        <button>Search</button>
-        <button type="reset">Reset</button>
-        <img src="/images/loader.gif" id="loader" style="display: none">
-    </section>
+@* Add compact filters; keep the original AJAX search. *@
+<form data-ajax="true" data-ajax-update="#target" data-ajax-loading="#loader"
+      method="get" id="f" class="job-search">
+    <div class="search-fields">
+        <div>
+            <label for="keyword">Keyword</label>
+            @Html.TextBox("keyword", (string?)ViewBag.Keyword, new { type = "search", autofocus = "", data_trim = "" })
+        </div>
+        <div>
+            <label for="category">Category</label>
+            @Html.DropDownList("category", (SelectList)ViewBag.CategoryList, "-- All --")
+        </div>
+        <div>
+            <label for="industry">Industry</label>
+            @Html.DropDownList("industry", (SelectList)ViewBag.IndustryList, "-- All --")
+        </div>
+        <div>
+            <label for="tag">Tag</label>
+            @Html.DropDownList("tag", (SelectList)ViewBag.TagList, "-- All --")
+        </div>
+        <div>
+            <label for="location">Location</label>
+            @Html.DropDownList("location", (SelectList)ViewBag.LocationList, "-- All --")
+        </div>
+        <div>
+            <label for="jobType">Job Type</label>
+            @Html.DropDownList("jobType", (SelectList)ViewBag.JobTypeList, "-- All --")
+        </div>
+        <div>
+            <label for="minSalary">Min Salary (RM)</label>
+            @Html.TextBox("minSalary", (decimal?)ViewBag.MinSalary, new { type = "number", min = 0 })
+        </div>
+        <div>
+            <label for="maxSalary">Max Salary (RM)</label>
+            @Html.TextBox("maxSalary", (decimal?)ViewBag.MaxSalary, new { type = "number", min = 0 })
+        </div>
+        <div>
+            <label for="sort">Sort By</label>
+            @Html.DropDownList("sort", (SelectList)ViewBag.SortList)
+        </div>
+    </div>
+    <div class="actions">
+        <button name="save" value="1">Search</button>
+        <a class="btn-secondary" asp-action="Index">Reset</a>
+        <img src="/images/loader.gif" id="loader" alt="Loading" style="display: none">
+    </div>
 </form>
 
-<p>
+<p class="search-links">
     <a href="/JobSearch/Saved">Saved Jobs</a> |
     <a href="/JobSearch/Recommended">Recommended For You</a> |
     <a href="/JobSearch/Trending">Trending (Most Viewed)</a> |
     <a href="/JobSearch/Trending?by=applied">Trending (Most Applied)</a> |
+    <a href="/JobSearch/Nearest">Nearest Jobs</a> |
     <a href="/JobSearch/Map">Map</a> |
     <a href="/JobSearch/Recent">Recently Viewed</a>
 </p>
 
+<p class="meta">Premium companies receive priority in relevance sorting. Newest and popularity retain their selected order.</p>
+
 <div id="target">
-    <partial name="_JobList">
-    </div>
+    <partial name="_JobList" />
+</div>
 
-    @section foot {
-        <script>
-            // @@ts-nocheck (editor only: stops false IntelliSense errors, jQuery is loaded by the layout)
-            (() => {
-                let timer = null;
+@if (!string.IsNullOrWhiteSpace(TempData["ApplicationSuccess"] as string))
+{
+    <p class="notice" role="status">@TempData["ApplicationSuccess"]</p>
+}
 
-                $('#f input').on('input', e => {
-                    clearTimeout(timer);
-                    timer = setTimeout(() => $('#f').submit(), 500);
-                });
+@section foot {
+    <script>
+        // @@ts-nocheck
+        (() => {
+            let timer = null;
 
-                $('#f select').on('change', e => $('#f').submit());
-    
-            })();
-        </script>
-    }
+            $('#f input').on('input', e => {
+                clearTimeout(timer);
+                timer = setTimeout(() => $('#f').submit(), 500);
+            });
+
+            $('#f').on('submit', () => clearTimeout(timer));
+
+            $('#f select').on('change', e => {
+                clearTimeout(timer);
+                $('#f').submit();
+            });
+
+            // Recent search chip -> search again
+            $(document).on('click', '[data-kw]', e => {
+                e.preventDefault();
+                $('#keyword').val(e.currentTarget.dataset.kw ?? '');
+                $('#f').submit();
+            });
+
+        })();
+    </script>
+}

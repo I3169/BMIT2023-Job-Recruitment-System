@@ -1,0 +1,110 @@
+﻿@model JobSeeker
+@{
+    ViewBag.Title = "My Profile";
+}
+<p><a asp-action="Edit">Edit profile and job preferences</a></p>
+<dl>
+    <dt>Account name</dt>
+    <dd>@Model.Username</dd>
+    <dt>Email</dt>
+    <dd>@Model.Email</dd>
+    <dt>First name</dt>
+    <dd>@Model.FirstName</dd>
+    <dt>Last name</dt>
+    <dd>@Model.LastName</dd>
+    <dt>Phone</dt>
+    <dd>@Model.Phone</dd>
+    <dt>Date of birth</dt>
+    <dd>@(Model.DateOfBirth?.ToString("dd MMM yyyy") ?? "Not provided")</dd>
+    <dt>Gender</dt>
+    <dd>@Model.Gender</dd>
+    <dt>Address</dt>
+    <dd>@Model.Address?.Address1 @Model.Address?.City @Model.Address?.FirstLevelDivision @Model.Address?.PostalCode @Model.Address?.Country</dd>
+    <dt>Preferred location</dt>
+    <dd>@Model.Location</dd>
+    <dt>Preferred salary (RM)</dt>
+    <dd>@(Model.PreferredSalary?.ToString("N2") ?? "Not specified")</dd>
+    <dt>Skills</dt>
+    <dd>@string.Join(", ", Model.Tag.Select(t => t.Name))</dd>
+</dl>
+<p><a asp-controller="JobSearch" asp-action="Recommended">View recommended jobs</a></p>
+<h2>Education</h2>
+<p><a asp-action="EducationForm">Add education</a></p>
+@foreach (var e in Model.Education.OrderByDescending(e => e.StartDate))
+{
+    <section>
+        <strong>@e.Qualification — @e.Institution</strong>
+        <p>@e.FieldOfStudy · @e.StartDate.ToString("MMM yyyy") – @e.EndDate.ToString("MMM yyyy")</p>
+        <a asp-action="EducationForm" asp-route-id="@e.Id">Edit</a>
+        <form asp-action="DeleteEducation" asp-route-id="@e.Id" method="post"><button type="submit">Remove education</button></form>
+    </section>
+}
+<h2>Employment</h2>
+<p><a asp-action="EmploymentForm">Add employment</a></p>
+@foreach (var e in Model.Experience.OrderByDescending(e => e.StartDate))
+{
+    <section>
+        <strong>@e.Position — @e.CompanyName</strong>
+        <p>@e.StartDate.ToString("MMM yyyy") – @(e.EndDate?.ToString("MMM yyyy") ?? "Present")</p>
+        <p>@e.Description</p>
+        <a asp-action="EmploymentForm" asp-route-id="@e.Id">Edit</a>
+        <form asp-action="DeleteEmployment" asp-route-id="@e.Id" method="post"><button type="submit">Remove employment</button></form>
+    </section>
+}
+<h2>Current resume</h2>
+@if (!string.IsNullOrWhiteSpace(Model.ResumeFile))
+{
+    if (System.IO.Path.GetExtension(Model.ResumeFile).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+    {
+        <p><a asp-action="Resume" target="_blank" rel="noopener">Preview PDF</a></p>
+    }
+    <p><a asp-action="Resume" asp-route-download="true">Download resume</a></p>
+    <form asp-action="RemoveResume" method="post"><button type="submit">Remove current resume</button></form>
+}
+else
+{
+
+    <p>No resume uploaded.</p>
+}
+<form asp-action="UploadResume" method="post" enctype="multipart/form-data" class="form">
+    <label for="resume">Upload or replace resume (PDF/Word, up to 10 MB)</label>
+    <div id="resume-drop" tabindex="0" style="border:1px dashed currentColor;padding:1rem">
+        <p>Choose a resume or drop one file here.</p>
+        <input id="resume" name="resume" type="file" accept=".pdf,.doc,.docx" required />
+        <p id="resume-name" role="status"></p>
+    </div>
+    <button type="submit">Save resume</button>
+</form>
+<p>Application documents already submitted are not changed by profile updates.</p>
+
+@section foot {
+    <script>
+        // @@ts-nocheck
+        (() => {
+            const drop = document.getElementById('resume-drop');
+            const input = document.getElementById('resume');
+            const name = document.getElementById('resume-name');
+            if (!drop || !input || !name) return;
+            input.addEventListener('change', () => {
+                name.textContent = input.files[0]?.name ?? '';
+            });
+            drop.addEventListener('dragover', e => e.preventDefault());
+            drop.addEventListener('drop', e => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files.length !== 1) {
+                    input.value = '';
+                    name.textContent = 'Choose one resume.';
+                    return;
+                }
+                try {
+                    input.files = files;
+                    name.textContent = files[0].name;
+                } catch {
+                    input.value = '';
+                    name.textContent = 'Use the file picker to select your resume.';
+                }
+            });
+        })();
+    </script>
+}

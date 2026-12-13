@@ -103,9 +103,8 @@ public class SubscriptionController(DB db) : Controller
         var terms = db.Subscriptions.AsNoTracking()
             .Include(s => s.Payment)
             .ThenInclude(p => p.Plan)
-            .Where(s =>
-                s.Payment.CompanyID == company.Id &&
-                s.EndAtUtc > now)
+            .ValidTerms()
+            .Where(s => s.Payment.CompanyID == company.Id && s.EndAtUtc > now)
             .OrderBy(s => s.StartAtUtc)
             .ToList();
 
@@ -118,7 +117,8 @@ public class SubscriptionController(DB db) : Controller
         var vm = new SubscriptionStatusVM
         {
             Current = current,
-            Scheduled = scheduled
+            Scheduled = scheduled,
+            ActivePostings = db.ActivePostingCount(company.Id, DateTime.Now)
         };
 
         if (current != null)

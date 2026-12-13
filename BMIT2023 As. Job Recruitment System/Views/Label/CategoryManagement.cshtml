@@ -1,0 +1,30 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<Category>
+@{
+    ViewBag.Title = "Category Management";
+}
+<h2>Category Management</h2>
+<form method="get">
+    <input type="search" name="name" value="@ViewBag.Name" placeholder="Search category" />
+    <button>Search</button>
+</form>
+<p><a asp-action="CategoryAdd">Add Category</a></p>
+<table class="table">
+    <tr><th>Category</th><th>Industry</th><th>Actions</th></tr>
+    @foreach (var category in Model)
+    {
+        <tr>
+            <td>@category.Name</td>
+            <td>@category.Industry.Name</td>
+            <td>
+                <a asp-action="CategoryEdit" asp-route-id="@category.Id">Edit</a>
+                <form asp-action="CategoryDelete" method="post" style="display:inline">
+                    <input type="hidden" name="id" value="@category.Id" />
+                    <button>Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
+@Html.PagedListPager(Model, p => Url.Action("CategoryManagement", new { page = p, name = ViewBag.Name }))

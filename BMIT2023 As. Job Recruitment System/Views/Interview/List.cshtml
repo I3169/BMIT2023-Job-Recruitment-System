@@ -1,0 +1,79 @@
+﻿@using BMIT2023_As._Job_Recruitment_System.Models
+@model List<Interview>
+
+@{
+    ViewBag.Title = "Interview | List";
+}
+
+<h1>@ViewBag.Title</h1>
+
+@if (TempData["Info"] != null)
+{
+    <p class="info">@TempData["Info"]</p>
+}
+
+@if (User.IsInRole("Employer"))
+{
+    <p>
+        <a asp-action="Calendar">Calendar</a> |
+        <a asp-controller="Slot" asp-action="Index">My Slots</a>
+    </p>
+}
+else
+{
+    <p><a asp-controller="Application" asp-action="History">My Applications</a></p>
+}
+
+<table class="iv-table">
+    <tr>
+        <th>Id</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Minutes</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+
+    @foreach (var i in Model)
+    {
+        <tr>
+            <td>@i.InterviewId</td>
+            <td>@i.Slot.StartDateTime.ToString("yyyy-MM-dd")</td>
+            <td>@i.Slot.StartDateTime.ToString("HH:mm") - @i.Slot.EndDateTime.ToString("HH:mm")</td>
+            <td>@((int)(i.Slot.EndDateTime - i.Slot.StartDateTime).TotalMinutes)</td>
+            <td>@i.Slot.InterviewType</td>
+            <td class="s-@i.Status">@i.Status</td>
+            <td><a asp-action="Detail" asp-route-id="@i.InterviewId">Detail</a></td>
+        </tr>
+    }
+</table>
+
+<style>
+    .iv-table th {
+        background: #ddd;
+        text-align: left;
+        padding: 4px 10px;
+    }
+
+    .iv-table td {
+        padding: 4px 10px;
+        border-bottom: 1px solid #ccc;
+    }
+
+    .s-Scheduled {
+        background: #fff3cd;
+    }
+
+    .s-Completed {
+        background: #d4edda;
+    }
+
+    .s-Cancelled {
+        background: #f8d7da;
+    }
+
+    .info {
+        color: #060;
+    }
+</style>
