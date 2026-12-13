@@ -5,27 +5,18 @@
         Model.Status == "Pending" && Model.StripeSessionID == null &&
         Model.CreatedAtUtc <= DateTime.UtcNow.AddHours(-20);
 }
-<section class="card billing-panel billing-detail">
-    <dl>
-        <dt>Reference</dt>
-        <dd>@Model.PaymentID</dd>
-        <dt>Company</dt>
-        <dd>@Model.Company.CompanyName</dd>
-        <dt>Plan</dt>
-        <dd>@Model.Plan.Name</dd>
-        <dt>Amount</dt>
-        <dd>RM @Model.Amount.ToString("N2")</dd>
-        <dt>Status</dt>
-        <dd>@(review ? "Review required" : Model.Status)</dd>
-        <dt>Created (MYT)</dt>
-        <dd>@Model.CreatedAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</dd>
-        <dt>Paid (MYT)</dt>
-        <dd>@(Model.PaidAtUtc?.AddHours(8).ToString("dd MMM yyyy, hh:mm tt") ?? "—")</dd>
-        <dt>Receipt email</dt>
-        <dd>@(Model.ReceiptEmailSentAtUtc.HasValue ? "Sent" : "Not recorded as sent")</dd>
-        <dt>Stripe session</dt>
-        <dd>@(Model.StripeSessionID ?? "Not linked")</dd>
-    </dl>
+<section class="card billing-panel">
+    <table class="table">
+        <tr><th>Reference</th><td>@Model.PaymentID</td></tr>
+        <tr><th>Company</th><td>@Model.Company.CompanyName</td></tr>
+        <tr><th>Plan</th><td>@Model.Plan.Name</td></tr>
+        <tr><th>Amount</th><td>RM @Model.Amount.ToString("N2")</td></tr>
+        <tr><th>Status</th><td>@(review ? "Review required" : Model.Status)</td></tr>
+        <tr><th>Created (MYT)</th><td>@Model.CreatedAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+        <tr><th>Paid (MYT)</th><td>@(Model.PaidAtUtc?.AddHours(8).ToString("dd MMM yyyy, hh:mm tt") ?? "—")</td></tr>
+        <tr><th>Receipt email</th><td>@(Model.ReceiptEmailSentAtUtc.HasValue ? "Sent" : "Not recorded as sent")</td></tr>
+        <tr><th>Stripe session</th><td style="overflow-wrap:anywhere">@(Model.StripeSessionID ?? "Not linked")</td></tr>
+    </table>
     @if (Model.Subscription is { } term)
     {
         <p><a asp-controller="AdminBilling" asp-action="SubscriptionDetail" asp-route-id="@term.Id">View subscription</a></p>
@@ -45,9 +36,5 @@
     {
         <p>No linked session. Review the original transaction in Stripe before allowing another purchase.</p>
     }
-    <p><a class="btn-secondary" asp-action="Payments">Back to payments</a></p>
+    <p><a asp-action="Payments">Back to payments</a></p>
 </section>
-
-@section head {
-    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
-}

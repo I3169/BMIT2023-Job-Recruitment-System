@@ -9,21 +9,25 @@
       asp-action="EditPlan"
       asp-route-id="@plan.Id"
       asp-antiforgery="true"
-      class="form card billing-form">
+      class="form card">
 
     <div asp-validation-summary="ModelOnly"></div>
 
     <label>Product ID</label>
     <b>@plan.Id</b>
+    <span></span>
 
     <label>Product name</label>
     <b>@plan.Name</b>
+    <span></span>
 
     <label>Duration</label>
     <b>@plan.DurationMonths month(s)</b>
+    <span></span>
 
     <label>Posting allowance</label>
     <b>@plan.JobPostingLimit active jobs</b>
+    <span></span>
 
     <label asp-for="Price">Price per month (RM)</label>
     <input asp-for="Price"
@@ -35,12 +39,8 @@
     <span asp-validation-for="Price"></span>
 
     <section>
-        <button type="submit">Save</button>
+        <button type="submit">Update</button>
         <button type="reset">Reset</button>
         <a class="btn-secondary" asp-action="Plans">Cancel</a>
     </section>
 </form>
-
-@section head {
-    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
-}

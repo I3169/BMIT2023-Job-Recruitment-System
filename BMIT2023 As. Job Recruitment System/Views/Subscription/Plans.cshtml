@@ -16,42 +16,146 @@
 else
 {
     <div class="plans">
+
         @foreach (var p in Model)
         {
-            bool premium = p.Id == "Premium";
-            <div class="plan-card @(premium ? "premium" : "")">
+            <div class="plan-card @(p.Id == "Premium" ? "premium" : "")">
+
                 <h2>@p.Name</h2>
-                <div class="plan-price">RM @p.Price.ToString("N2")</div>
-                <p class="plan-period">Per calendar month</p>
-                <h3>@p.JobPostingLimit active job postings</h3>
-                <ul class="plan-features">
-                    <li>Applicant management and interview scheduling <span>Included</span></li>
-                    <li>Premium Company badge and job highlighting <span>@(premium ? "Included" : "Not included")</span></li>
-                    <li>Priority in relevance search results <span>@(premium ? "Included" : "Not included")</span></li>
-                    <li>Applicant experience and salary filters <span>@(premium ? "Included" : "Not included")</span></li>
-                    <li>Job view statistics in applicant dashboard <span>@(premium ? "Included" : "Not included")</span></li>
-                </ul>
+
+                <div class="plan-price">
+                    RM @p.Price.ToString("N2")
+                </div>
+
+                <p>Per calendar month</p>
+
+                <p>Renew in advance or after expiry.</p>
+                @* <li class="text-muted">Premium highlighting is not yet available.</li> *@
+
                 @if (p.Price >= 2m && p.Price <= 99999.99m &&
                     decimal.Round(p.Price, 2) == p.Price &&
                     p.DurationMonths == 1 && p.JobPostingLimit > 0)
                 {
                     <a asp-action="Checkout"
                        asp-route-id="@p.Id"
-                       class="@(premium ? "btn-primary" : "btn-secondary") plan-button">
-                        Select @p.Name
+                       class="btn-primary plan-button">
+                        Select Plan
                     </a>
                 }
                 else
                 {
-                    <p class="warning">Currently unavailable.</p>
+                    <p>Currently unavailable.</p>
                 }
 
             </div>
         }
+
     </div>
-    <p class="plan-note">Renew in advance or after expiry. Manual renewal; no automatic recurring charges.</p>
+
+    <h2>Compare Plans</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Plan comparison">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Feature</th>
+                    @foreach (var p in Model)
+                    {
+                        <th scope="col">@p.Name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Monthly price</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>RM @p.Price.ToString("N2")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Active job postings</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@p.JobPostingLimit</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Applicant management and interview scheduling</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>Included</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Premium Company badge and job highlighting</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Priority in relevance search results</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Applicant experience and salary filters</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Job view statistics in applicant dashboard</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+            </tbody>
+        </table>
+    </div>
 }
 
 @section head {
-    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
+    <style>
+        .plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr));
+            gap: 20px;
+            max-width: 850px;
+            margin: 24px 0;
+        }
+
+        .plan-card {
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+            .plan-card.premium {
+                border-top: 3px solid #2563EB;
+            }
+
+            .plan-card h2 {
+                margin-top: 0;
+            }
+
+        .plan-price {
+            font-size: 30px;
+            color: #0F172A;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+
+        .plan-button {
+            align-self: flex-start;
+        }
+    </style>
 }

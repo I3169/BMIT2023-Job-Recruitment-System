@@ -67,7 +67,8 @@
 .job-card {
     padding: 5%;
 }
-    .job-card img{
+
+    .job-card img {
         display: block;
         width: 100px;
         height: 100px;
@@ -109,6 +110,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px 17px;
 }
+
 .form-grid-dense {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -134,9 +136,11 @@
     display: grid;
     grid-template-columns: repeat(2, max-content);
 }
-    .radio-field label{
+
+    .radio-field label {
         margin: 10px;
     }
+
 .history-card {
     display: flex;
     align-items: center;

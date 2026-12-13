@@ -10,7 +10,7 @@
 }
 
 <form asp-action="Subscriptions" method="get" data-ajax="true" data-ajax-update="#billing-results"
-      data-ajax-loading="#billing-loader" class="search-form card billing-search">
+      data-ajax-loading="#billing-loader" class="search-form card">
     <div class="field">
         <label for="search">Company or reference</label>
         <input id="search" name="search" type="search" value="@search" />
@@ -40,16 +40,10 @@
             <option value="oldest" selected="@(sort == "oldest")">Oldest first</option>
         </select>
     </div>
-    <div class="actions">
-        <button type="submit">Search</button>
-        <a class="btn-secondary" asp-action="Subscriptions">Clear</a>
-        <img src="~/images/loader.gif" id="billing-loader" alt="Loading" style="display:none" />
-    </div>
+    <button type="submit">Apply</button>
+    <a class="btn-secondary" asp-action="Subscriptions">Clear</a>
+    <img src="~/images/loader.gif" id="billing-loader" alt="Loading" style="display:none" />
 </form>
 <div id="billing-results" aria-live="polite">
     <partial name="_SubscriptionList" model="Model" />
 </div>
-
-@section head {
-    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
-}
