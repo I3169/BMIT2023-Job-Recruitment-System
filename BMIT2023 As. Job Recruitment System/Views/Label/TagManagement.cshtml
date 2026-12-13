@@ -5,12 +5,16 @@
 @section head {
 	<link href="/css/label.css" rel="stylesheet" />
 }
+@section foot {
+	<script src="/js/applicationLabel.js"></script>
+}
+
 <form data-ajax="true" data-ajax-update="#target">
 	<input type="search" name="name" autofocus data-trim />
 
 	<button>Search</button>
 </form>
-<br />
+<br /><br /><br />
 
 <form asp-controller="Label" asp-action="TagAdd" method="get">
 	<button type="submit">Add</button>
@@ -20,7 +24,7 @@
 
 
 <div id="target">
-	<partial name="_TagTable" />
+	<partial name="_TagTable">
 </div>
 
 @if (!string.IsNullOrWhiteSpace(TempData["undeletedTags"] as string))

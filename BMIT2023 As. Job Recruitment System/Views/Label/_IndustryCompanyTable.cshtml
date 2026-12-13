@@ -4,7 +4,7 @@
 	string[] fields = ["Id", "Name", "Email", "Description"];
 }
 
-<form id="deletion-form" asp-controller="Label" asp-action="CompanyIndustryRemove" method="post">
+<form id="deletion-form" asp-controller="Label" asp-action="CompanyIndustryRemove" method="post" data-ajax="true" data-ajax-update="#target">
 	<table>
 		<tr>
 			<th></th>
@@ -37,6 +37,10 @@
 				<td>@company.Email</td>
 				<td>@company.Description</td>
 			</tr>
+		}
+		@if (Model.companies.Count() == 0)
+		{
+			<tr><td colspan="5">No record found.</td></tr>
 		}
 	</table>
 	<input type="hidden" name="id" value="@Model.Id">
