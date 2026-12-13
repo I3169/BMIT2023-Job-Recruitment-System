@@ -11,9 +11,9 @@
 
 <form asp-action="Users" method="get"
       data-ajax="true" data-ajax-update="#user-results"
-      data-ajax-loading="#user-loader" class="search-form card">
+      data-ajax-loading="#user-loader" class="search-form card admin-search">
     <div class="field">
-        <label for="search">Search by user ID, username or email</label>
+        <label for="search">User ID, name or email</label>
         <input id="search" name="search" type="search" value="@search" />
     </div>
 
@@ -46,12 +46,54 @@
         </select>
     </div>
 
-    <button type="submit">Apply</button>
-    <a class="btn-secondary" asp-action="Users">Clear</a>
-    <img src="~/images/loader.gif" id="user-loader"
-         alt="Loading users" style="display: none" />
+    <div class="actions">
+        <button type="submit">Search</button>
+        <a class="btn-secondary" asp-action="Users">Clear</a>
+        <img src="~/images/loader.gif" id="user-loader"
+             alt="Loading users" style="display: none" />
+    </div>
 </form>
 
 <div id="user-results" aria-live="polite">
     <partial name="_UserList" model="Model" />
 </div>
+
+@section head {
+    <style>
+        .admin-search .field:first-child {
+            flex: 2 1 240px;
+        }
+
+        .admin-search .field {
+            flex-basis: 140px;
+        }
+
+        .admin-search .actions {
+            flex-wrap: nowrap;
+        }
+
+        #user-results .table {
+            min-width: 820px;
+            margin: 0;
+        }
+
+            #user-results .table th,
+            #user-results .table td {
+                padding: 9px 10px;
+                overflow-wrap: normal;
+            }
+
+                #user-results .table th,
+                #user-results .table td:nth-child(1),
+                #user-results .table td:nth-child(4),
+                #user-results .table td:nth-child(5),
+                #user-results .table td:nth-child(6) {
+                    white-space: nowrap;
+                }
+
+                #user-results .table td:nth-child(3) {
+                    overflow-wrap: anywhere;
+                }
+
+    </style>
+}

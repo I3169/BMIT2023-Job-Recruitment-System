@@ -6,7 +6,7 @@
     ViewBag.Title = editing ? "Edit Announcement" : "Create Announcement";
 }
 
-<form method="post" asp-antiforgery="true" class="form card">
+<form method="post" asp-antiforgery="true" class="form card announcement-form">
     <div asp-validation-summary="ModelOnly"></div>
 
     <label asp-for="Title"></label>
@@ -18,7 +18,38 @@
     <span asp-validation-for="Content"></span>
 
     <section>
-        <button type="submit">@(editing ? "Save changes" : "Create")</button>
+        <button type="submit">Save</button>
         <a class="btn-secondary" asp-action="Index">Cancel</a>
     </section>
 </form>
+
+@section head {
+    <style>
+        .announcement-form {
+            grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
+            max-width: 850px;
+        }
+
+            .announcement-form > span, .announcement-form > section {
+                grid-column: 2;
+            }
+
+            .announcement-form > .field-validation-valid {
+                display: none;
+            }
+
+            .announcement-form > .field-validation-error {
+                padding-top: 0;
+            }
+
+        @@media (max-width: 700px) {
+            .announcement-form {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+                .announcement-form > span, .announcement-form > section {
+                    grid-column: 1;
+                }
+        }
+    </style>
+}

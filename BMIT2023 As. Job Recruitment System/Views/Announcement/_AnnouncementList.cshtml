@@ -8,7 +8,7 @@
     string sort = ViewBag.Sort;
 }
 
-<p>@Model.TotalItemCount matching announcement(s)</p>
+<p class="text-muted">@Model.TotalItemCount matching announcement(s)</p>
 
 @if (Model.Count == 0)
 {
@@ -65,7 +65,7 @@ else
         </table>
     </div>
 
-    <p>Page @Model.PageNumber of @Model.PageCount</p>
+    <p class="text-muted">Page @Model.PageNumber of @Model.PageCount</p>
 
     @if (Model.PageCount > 1)
     {

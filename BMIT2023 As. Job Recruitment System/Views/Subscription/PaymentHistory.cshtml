@@ -12,7 +12,7 @@
 }
 else
 {
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
+    <div class="table-wrap billing-table" tabindex="0" role="region" aria-label="Data table">
         <table class="table">
             <thead>
                 <tr>
@@ -58,4 +58,8 @@ else
     </div>
 }
 
-<p><a asp-action="MySubscription">Back to My Subscription</a></p>
+<p><a class="btn-secondary" asp-action="MySubscription">Back to My Subscription</a></p>
+
+@section head {
+    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
+}

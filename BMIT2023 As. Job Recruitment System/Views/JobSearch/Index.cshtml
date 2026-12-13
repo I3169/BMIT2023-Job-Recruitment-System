@@ -43,6 +43,25 @@
         #target {
             min-width: 0;
         }
+
+            /* Keep the nine job columns readable; scroll the table on smaller screens. */
+            #target .table-wrap .table {
+                min-width: 1100px;
+                margin: 0;
+            }
+
+            #target .table th, #target .table td {
+                padding: 9px 10px;
+                overflow-wrap: normal;
+            }
+
+                #target .table th, #target .table td:nth-child(n+5) {
+                    white-space: nowrap;
+                }
+
+                #target .table td:first-child {
+                    min-width: 185px;
+                }
     </style>
     <link rel="stylesheet" href="/css/modules6and8.css">
 }

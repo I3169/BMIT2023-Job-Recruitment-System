@@ -6,102 +6,105 @@
     string lockoutTime = Model.LockoutEnd?.AddHours(8).ToString("dd MMM yyyy, hh:mm tt") ?? "";
 }
 
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
-    <table class="table">
-        <tr>
-            <th>User ID</th>
-            <td>@Model.UserID</td>
-        </tr>
-        <tr>
-            <th>Username</th>
-            <td>@Model.Name</td>
-        </tr>
-        <tr>
-            <th>Email</th>
-            <td>@Model.Email</td>
-        </tr>
-        <tr>
-            <th>Account type</th>
-            <td>@(Model.Role == "JobSeeker" ? "Job Seeker" : Model.Role)</td>
-        </tr>
-        <tr>
-            <th>Status</th>
-            <td><span class="status @(Model.IsBlocked ? "status-danger" : "status-positive")">@(Model.IsBlocked ? "Blocked" : "Active")</span></td>
-        </tr>
-        <tr>
-            <th>Phone</th>
-            <td>@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not provided" : Model.Phone)</td>
-        </tr>
-        <tr>
-            <th>Registered (MYT)</th>
-            <td>@Model.CreatedAt.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td>
-        </tr>
-        <tr>
-            <th>Email verified</th>
-            <td>@(Model.EmailVerified ? "Yes" : "No")</td>
-        </tr>
-        <tr>
-            <th>Failed login attempts</th>
-            <td>@Model.FailedLoginAttempts</td>
-        </tr>
-        <tr>
-            <th>Login lockout</th>
-            <td>
-                @if (locked)
-                {
-                    <span class="status status-warning">Locked until @lockoutTime (MYT)</span>
-                }
-                else
-                {
-                    <span>Not locked</span>
-                }
-            </td>
-        </tr>
-        @if (Model.Role == "Employer")
-        {
-            <tr>
-                <th>Company</th>
-                <td>@Model.CompanyName</td>
-            </tr>
-            <tr>
-                <th>Current subscription</th>
-                <td>@(Model.IsBlocked ? "Unavailable (blocked)" : Model.CurrentPlan ?? "No active plan")</td>
-            </tr>
-        }
-        else if (Model.Role == "JobSeeker")
-        {
-            <tr>
-                <th>Applications</th>
-                <td>@Model.ApplicationCount</td>
-            </tr>
-        }
-    </table>
+<div class="detail user-detail">
+    <h2>Account information</h2>
+    <dl>
+        <dt>User ID</dt>
+        <dd>@Model.UserID</dd>
+        <dt>Username</dt>
+        <dd>@Model.Name</dd>
+        <dt>Email</dt>
+        <dd>@Model.Email</dd>
+        <dt>Account type</dt>
+        <dd>@(Model.Role == "JobSeeker" ? "Job Seeker" : Model.Role)</dd>
+        <dt>Phone</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not provided" : Model.Phone)</dd>
+        <dt>Registered (MYT)</dt>
+        <dd>@Model.CreatedAt.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</dd>
+    </dl>
+
+    <h2>Security and status</h2>
+    <dl>
+        <dt>Status</dt>
+        <dd><span class="status @(Model.IsBlocked ? "status-danger" : "status-positive")">@(Model.IsBlocked ? "Blocked" : "Active")</span></dd>
+        <dt>Email verified</dt>
+        <dd>@(Model.EmailVerified ? "Yes" : "No")</dd>
+        <dt>Failed login attempts</dt>
+        <dd>@Model.FailedLoginAttempts</dd>
+        <dt>Login lockout</dt>
+        <dd>
+            @if (locked)
+            {
+                <span class="status status-warning">Locked until @lockoutTime (MYT)</span>
+            }
+            else
+            {
+                <span>Not locked</span>
+            }
+        </dd>
+    </dl>
+
+    @if (Model.Role == "Employer")
+    {
+        <h2>Company and subscription</h2>
+        <dl>
+            <dt>Company</dt>
+            <dd>@Model.CompanyName</dd>
+            <dt>Current subscription</dt>
+            <dd>@(Model.IsBlocked ? "Unavailable (blocked)" : Model.CurrentPlan ?? "No active plan")</dd>
+        </dl>
+    }
+    else if (Model.Role == "JobSeeker")
+    {
+        <h2>Recruitment activity</h2>
+        <dl>
+            <dt>Applications</dt>
+            <dd>@Model.ApplicationCount</dd>
+        </dl>
+    }
 </div>
 
-@if (Model.Role == "Admin")
-{
-    <p>Admin accounts cannot be blocked.</p>
-}
-else
-{
-    <form asp-action="SetBlocked"
-          method="post"
-          asp-antiforgery="true"
-          onsubmit="return confirm('Change this user’s account status?');">
+<div class="actions user-actions">
+    @if (Model.Role == "Admin")
+    {
+        <p>Admin accounts cannot be blocked.</p>
+    }
+    else
+    {
+        <form asp-action="SetBlocked"
+              method="post"
+              asp-antiforgery="true"
+              onsubmit="return confirm('Change this user’s account status?');">
 
-        <input type="hidden" name="id" value="@Model.UserID" />
+            <input type="hidden" name="id" value="@Model.UserID" />
 
-        @if (Model.IsBlocked)
-        {
-            <input type="hidden" name="isBlocked" value="false" />
-            <button type="submit">Unblock user</button>
+            @if (Model.IsBlocked)
+            {
+                <input type="hidden" name="isBlocked" value="false" />
+                <button type="submit">Unblock user</button>
+            }
+            else
+            {
+                <input type="hidden" name="isBlocked" value="true" />
+                <button class="btn-danger" type="submit">Block user</button>
+            }
+        </form>
+    }
+    <a class="btn-secondary" asp-action="Users">Back to users</a>
+</div>
+
+@section head {
+    <style>
+        .user-detail dl {
+            margin: 0 0 20px;
         }
-        else
-        {
-            <input type="hidden" name="isBlocked" value="true" />
-            <button class="btn-danger" type="submit">Block user</button>
-        }
-    </form>
-}
 
-<p><a asp-action="Users">Back to users</a></p>
+        .user-detail h2 {
+            margin: 20px 0 10px;
+        }
+
+        .user-actions p {
+            margin: 0;
+        }
+    </style>
+}

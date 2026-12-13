@@ -9,7 +9,7 @@
     string role = ViewBag.Role;
 }
 
-<p>@Model.TotalItemCount matching user(s)</p>
+<p class="text-muted">@Model.TotalItemCount matching user(s)</p>
 
 @if (Model.Count == 0)
 {
@@ -17,7 +17,7 @@
 }
 else
 {
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Users">
         <table class="table">
             <thead>
                 <tr>
@@ -26,7 +26,7 @@ else
                     <th>Email</th>
                     <th>Role</th>
                     <th>Status</th>
-                    <th>Details</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -40,9 +40,7 @@ else
                         <td><span class="status @(user.IsBlocked ? "status-danger" : "status-positive")">@(user.IsBlocked ? "Blocked" : "Active")</span></td>
 
                         <td>
-                            <a asp-action="Detail" asp-route-id="@user.UserID">
-                                Details
-                            </a>
+                            <a class="btn-secondary" asp-action="Detail" asp-route-id="@user.UserID">Details</a>
                         </td>
                     </tr>
                 }
@@ -50,7 +48,7 @@ else
         </table>
     </div>
 
-    <p>Page @Model.PageNumber of @Model.PageCount</p>
+    <p class="text-muted">Page @Model.PageNumber of @Model.PageCount</p>
 
     @if (Model.PageCount > 1)
     {

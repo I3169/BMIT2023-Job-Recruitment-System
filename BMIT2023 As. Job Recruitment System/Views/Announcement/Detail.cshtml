@@ -5,13 +5,13 @@
 }
 
 <article class="card announcement-detail">
-    <p class="text-muted">Published @Model.CreatedAt.ToString("dd MMM yyyy")</p>
+    <p class="text-muted announcement-date">Published @Model.CreatedAt.ToString("dd MMM yyyy")</p>
 
     <div class="announcement-content">@Model.Content</div>
 </article>
 
 <p>
-    <a asp-controller="PublicAnnouncement" asp-action="List">
+    <a class="btn-secondary" asp-controller="PublicAnnouncement" asp-action="List">
         Back to announcements
     </a>
 </p>
@@ -44,7 +44,14 @@
             margin-bottom: 16px;
         }
 
+        .announcement-date {
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 12px;
+            font-size: 14px;
+        }
+
         .announcement-content {
+            line-height: 1.75;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
         }

@@ -1,43 +1,88 @@
-﻿@model IReadOnlyList<Announcement>
+﻿@model HomeVM
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{
     ViewBag.Title = "Home";
     ViewData["HidePageTitle"] = true;
+    var hasPhoto = Env.WebRootFileProvider.GetFileInfo("images/home.jpg").Exists;
 }
-<section class="card home-search">
-    <h1>Find jobs in Malaysia</h1>
-    <p class="text-muted">Search by job title or keyword and preferred location.</p>
-    <form asp-controller="JobSearch" asp-action="Index" method="get" class="search-form">
-        <div class="field">
-            <label for="keyword">Job title or keyword</label>
-            <input id="keyword" name="keyword" type="search" placeholder="e.g. Software Developer" />
-        </div>
-        <div class="field">
-            <label for="location">Location</label>
-            <select id="location" name="location">
-                <option value="">All locations</option>
-                <option>Kuala Lumpur</option>
-                <option>Penang</option>
-                <option>Johor Bahru</option>
-            </select>
-        </div>
-        <button type="submit">Search Jobs</button>
-    </form>
+<section class="home-search @(hasPhoto ? "with-photo" : "")">
+    <div>
+        <h1>Find your next job</h1>
+        <p>Discover job opportunities across Malaysia.</p>
+        <form asp-controller="JobSearch" asp-action="Index" method="get" class="search-form">
+            <div class="field">
+                <label for="keyword">Job title or keyword</label>
+                <input id="keyword" name="keyword" type="search" placeholder="e.g. Software Developer" />
+            </div>
+            <div class="field">
+                <label for="location">Location</label>
+                <select id="location" name="location">
+                    <option value="">All locations</option>
+                    @foreach (var location in Model.Locations)
+                    {
+                        <option value="@location">@location</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" name="save" value="1">Search Jobs</button>
+        </form>
+    </div>
+    @if (hasPhoto)
+    {
+        <img class="home-photo" src="~/images/home.jpg" asp-append-version="true" alt="" width="1200" height="800" />
+    }
 </section>
 <section class="page-section">
-    <div class="section-heading"><h2>Recent job vacancies</h2><a asp-controller="JobSearch" asp-action="Index">Browse jobs</a></div>
-    @* Recent vacancy cards are not implemented here yet. *@
-    <p><a asp-controller="JobSearch" asp-action="Index">See available vacancies</a></p>
+    <div class="section-heading"><h2>Browse by industry</h2><a asp-controller="JobSearch" asp-action="Index">All jobs</a></div>
+    @if (Model.Industries.Count == 0)
+    {
+        <p class="empty-state">No industries are available.</p>
+    }
+    else
+    {
+        <div class="home-grid">
+            @foreach (var industry in Model.Industries)
+            {
+                <a class="industry-link" asp-controller="JobSearch" asp-action="Index" asp-route-industry="@industry.Id">@industry.Name</a>
+            }
+        </div>
+    }
+</section>
+<section class="page-section">
+    <div class="section-heading"><h2>Recent job vacancies</h2><a asp-controller="JobSearch" asp-action="Index" asp-route-sort="newest">View all jobs</a></div>
+    @if (Model.Jobs.Count == 0)
+    {
+        <p class="empty-state">No vacancies are currently available. Check again later.</p>
+    }
+    else
+    {
+        <div class="home-grid">
+            @foreach (var job in Model.Jobs)
+            {
+                <article class="card home-job @(job.IsPremium ? "premium-job" : "")">
+                    <h3><a asp-controller="JobSearch" asp-action="Details" asp-route-id="@job.Id">@job.Title</a></h3>
+                    <p>@job.CompanyName</p>
+                    @if (job.IsPremium)
+                    {
+                        <span class="home-premium">Premium company</span>
+                    }
+                    <p class="text-muted">@job.Location · @job.JobType</p>
+                    <p class="salary">RM @job.SalaryMin.ToString("N0") – @job.SalaryMax.ToString("N0")</p>
+                </article>
+            }
+        </div>
+    }
 </section>
 <section class="page-section">
     <div class="section-heading"><h2>Latest announcements</h2><a asp-controller="PublicAnnouncement" asp-action="List">View all</a></div>
-    @if (Model.Count == 0)
+    @if (Model.Announcements.Count == 0)
     {
         <p class="empty-state">No announcements are available.</p>
     }
     else
     {
         <ul class="announcement-list">
-            @foreach (var announcement in Model)
+            @foreach (var announcement in Model.Announcements)
             {
                 <li>
                     <a asp-controller="PublicAnnouncement" asp-action="Detail" asp-route-id="@announcement.Id">@announcement.Title</a>
@@ -59,19 +104,109 @@
         }
 
         .home-search {
-            padding: 24px;
+            padding: 32px;
+            background: #EAF1FA;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
         }
 
-            .home-search h1 {
-                margin-bottom: 8px;
+            .home-search.with-photo {
+                display: grid;
+                grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+                gap: 28px;
+                align-items: center;
             }
+
+            .home-search h1 {
+                font-size: 36px;
+                margin: 0 0 8px;
+            }
+
+            .home-search .search-form {
+                margin: 22px 0 0;
+            }
+
+            .home-search.with-photo .search-form {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
+            .home-search.with-photo .field:first-child {
+                grid-column: 1 / -1;
+            }
+
+        .home-photo {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 3 / 2;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .industry-link {
+            display: flex;
+            align-items: center;
+            min-height: 54px;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            padding: 12px 16px;
+            font-weight: 600;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+            .industry-link:hover {
+                border-color: #2563EB;
+                text-decoration: underline;
+            }
+
+        .home-job h3 a {
+            color: #1D4ED8;
+            text-decoration: none;
+        }
+
+            .home-job h3 a:hover {
+                text-decoration: underline;
+            }
+
+        .home-job p {
+            margin: 0 0 8px;
+        }
+
+        .home-job .salary {
+            margin: 0;
+            color: #0F172A;
+            font-weight: 600;
+        }
+
+        .home-job.premium-job {
+            border-color: #C7A348;
+        }
+
+        .home-premium {
+            display: inline-block;
+            margin-bottom: 8px;
+            color: #854D0E;
+            background: #FEF3C7;
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: 13px;
+        }
 
         .announcement-list {
             margin: 0;
             padding: 0;
             list-style: none;
             border: 1px solid #E2E8F0;
-            border-radius: 8px;
+            border-radius: 6px;
             background: white;
         }
 
@@ -104,5 +239,38 @@
             .employer-promotion h2, .employer-promotion p {
                 margin: 0 0 6px;
             }
+
+        @@media (max-width: 850px) {
+            .home-search.with-photo {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .home-photo {
+                max-height: 320px;
+            }
+
+            .home-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (max-width: 550px) {
+            .home-search {
+                padding: 20px;
+            }
+
+                .home-search h1 {
+                    font-size: 28px;
+                }
+
+                .home-search .search-form, .home-search.with-photo .search-form {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
+                }
+
+            .home-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
     </style>
 }

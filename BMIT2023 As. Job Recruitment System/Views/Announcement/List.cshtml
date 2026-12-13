@@ -22,8 +22,11 @@ else
                     <strong>@announcement.Title</strong>
                     @if (loggedIn && !item.IsRead)
                     {
-                        <span class="announcement-dot" aria-hidden="true"></span>
-                        <span class="screen-reader">Unread</span>
+                        <span class="announcement-state"><span class="announcement-dot" aria-hidden="true"></span> Unread</span>
+                    }
+                    else if (loggedIn)
+                    {
+                        <small class="text-muted">Read</small>
                     }
                 </div>
                 <small class="text-muted">@announcement.CreatedAt.ToString("dd MMM yyyy")</small>
@@ -38,14 +41,15 @@ else
         .announcement-cards {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
+            max-width: 900px;
         }
 
         .announcement-card {
             display: block;
-            padding: 18px;
+            padding: 16px 18px;
             border: 1px solid #E2E8F0;
-            border-radius: 8px;
+            border-radius: 6px;
             background: white;
             color: #334155;
             text-decoration: none;
@@ -57,20 +61,31 @@ else
 
             .announcement-card.is-read {
                 background: #F1F5F9;
-                color: #64748B;
+                color: #475569;
             }
 
         .announcement-heading {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             gap: 12px;
             margin-bottom: 6px;
         }
 
             .announcement-heading strong {
                 overflow-wrap: anywhere;
+                min-width: 0;
+                color: #0F172A;
             }
+
+        .announcement-state {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #991B1B;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
 
         .announcement-dot {
             width: 8px;

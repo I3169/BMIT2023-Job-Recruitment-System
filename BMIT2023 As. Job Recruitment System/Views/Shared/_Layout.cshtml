@@ -163,7 +163,7 @@
         </nav>
     </header>
 
-    <main class="page" id="main-content">
+    <main class="page @(page == "Label" ? "label-page" : "")" id="main-content" tabindex="-1">
         @if (TempData["Info"] is string message && !string.IsNullOrWhiteSpace(message))
         {
             <p class="notice" role="status">@message</p>
@@ -186,9 +186,19 @@
                     <p>Jobs and recruitment in Malaysia.</p>
                 </div>
                 <div class="footer-links">
-                    <a asp-controller="JobSearch" asp-action="Index">Find Jobs</a>
-                    <a asp-controller="Subscription" asp-action="Plans">Subscription Plans</a>
-                    <a asp-controller="PublicAnnouncement" asp-action="List">Announcements</a>
+                    <div>
+                        <h2>For Job Seekers</h2>
+                        <a asp-controller="JobSearch" asp-action="Index">Find Jobs</a>
+                        @if (!loggedIn)
+                        {
+                            <a asp-controller="Account" asp-action="Register">Register</a>
+                        }
+                    </div>
+                    <div>
+                        <h2>For Employers</h2>
+                        <a asp-controller="Subscription" asp-action="Plans">Subscription Plans</a>
+                        <a asp-controller="PublicAnnouncement" asp-action="List">Announcements</a>
+                    </div>
                 </div>
             </div>
             <p class="copyright">&copy; @DateTime.Now.Year JobPls</p>

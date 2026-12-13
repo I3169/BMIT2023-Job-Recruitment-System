@@ -6,8 +6,8 @@
 }
 
 <div class="receipt">
-    <h2>Electronic Receipt</h2>
     <p class="receipt-brand">JobPls</p>
+    <h1>Electronic Receipt</h1>
     @if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
     {
         <p><strong>Local sample receipt — not a Stripe-verified payment.</strong></p>
@@ -19,7 +19,7 @@
         <tr><th>Product</th><td>@Model.Plan.Name (@Model.PlanID)</td></tr>
         <tr><th>Payment date (MYT)</th><td>@Model.PaidAtUtc?.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
         <tr><th>Payment status</th><td>Paid</td></tr>
-        <tr><th>Total paid</th><td><strong>RM @Model.Amount.ToString("N2")</strong></td></tr>
+        <tr class="receipt-total"><th>Total paid</th><td><strong>RM @Model.Amount.ToString("N2")</strong></td></tr>
     </table>
 
     @if (Model.Subscription is { } term)
@@ -41,7 +41,7 @@
 
     @if (User.IsInRole("Admin"))
     {
-        <a asp-controller="AdminBilling" asp-action="PaymentDetail" asp-route-id="@Model.PaymentID">Back to payment</a>
+        <a class="btn-secondary" asp-controller="AdminBilling" asp-action="PaymentDetail" asp-route-id="@Model.PaymentID">Back to payment</a>
     }
     else if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
     {
@@ -66,74 +66,5 @@
 </div>
 
 @section head {
-    <style>
-        .receipt {
-            max-width: 760px;
-            margin: 0;
-            padding: 24px;
-            background: white;
-            border: 1px solid #E2E8F0;
-            border-radius: 8px;
-            overflow-wrap: anywhere;
-            font-variant-numeric: tabular-nums;
-        }
-
-            .receipt h2 {
-                margin-top: 0;
-            }
-
-        .receipt-brand {
-            color: #64748B;
-        }
-
-        .receipt table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .receipt th, .receipt td {
-            padding: 10px 8px;
-            text-align: left;
-            border-bottom: 1px solid #E2E8F0;
-            overflow-wrap: anywhere;
-        }
-
-        .receipt table + p {
-            margin-top: 16px;
-        }
-
-        .receipt-actions {
-            margin-top: 16px;
-        }
-
-        @@media (max-width: 700px) {
-            .receipt {
-                padding: 16px;
-            }
-
-                .receipt table {
-                    table-layout: fixed;
-                }
-
-                .receipt th {
-                    width: 40%;
-                }
-        }
-
-        @@media print {
-            .receipt-actions {
-                display: none !important;
-            }
-
-            .receipt {
-                border: none;
-                max-width: none;
-                padding: 0;
-            }
-
-                .receipt tr {
-                    break-inside: avoid;
-                }
-        }
-    </style>
+    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
 }

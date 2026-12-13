@@ -16,7 +16,7 @@
 }
 else
 {
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
+    <div class="table-wrap billing-table" tabindex="0" role="region" aria-label="Data table">
         <table class="table">
             <thead><tr><th>Company</th><th>Plan</th><th>Starts (MYT)</th><th>Ends (MYT)</th><th>Status</th><th>Details</th></tr></thead>
             <tbody>
@@ -32,8 +32,8 @@ else
                         <td>@s.Payment.Plan.Name</td>
                         <td>@s.StartAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td>
                         <td>@s.EndAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td>
-                        <td>@state</td>
-                        <td><a asp-action="SubscriptionDetail" asp-route-id="@s.Id">Details</a></td>
+                        <td><span class="status @(state == "Active" ? "status-positive" : state == "Scheduled" ? "status-warning" : "")">@state</span></td>
+                        <td><a class="btn-secondary" asp-action="SubscriptionDetail" asp-route-id="@s.Id">Details</a></td>
                     </tr>
                 }
             </tbody>

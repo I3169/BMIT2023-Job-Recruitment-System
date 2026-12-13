@@ -1,7 +1,9 @@
 ﻿@model RegisterVM
-@{ ViewBag.Title = "Register"; }
+@{
+    ViewBag.Title = "Register";
+}
 
-<form asp-action="Register" method="post" class="form">
+<form asp-action="Register" method="post" class="form auth-form">
     <div asp-validation-summary="ModelOnly"></div>
 
     <label asp-for="Role">I am a</label>
@@ -37,8 +39,7 @@
 
     <section>
         <partial name="_Captcha" />
-        <button>Register</button>
+        <button type="submit">Register</button>
+        <p>Already have an account? <a asp-action="Login">Log in</a></p>
     </section>
 </form>
-
-<p>Already have an account? <a asp-action="Login">Log in</a></p>

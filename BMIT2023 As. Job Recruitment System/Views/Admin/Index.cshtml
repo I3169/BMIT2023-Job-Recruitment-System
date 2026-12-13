@@ -35,8 +35,8 @@
         <h3>Active Subscriptions</h3>
         <p>@(Model.ActiveNormalCount + Model.ActivePremiumCount)</p>
     </section>
-    <section class="card">
-        <h3>Total Payments</h3>
+    <section class="card payment-total">
+        <h3>Total Payments (test)</h3>
         <p>RM @Model.TestPaymentTotal.ToString("N2")</p>
     </section>
 </div>
@@ -44,7 +44,7 @@
 <p class="text-muted">Payment figures include sandbox and sample records; no actual money was charged.</p>
 
 <div class="dashboard-charts">
-    <section class="card">
+    <section class="card payment-chart">
         <h2>Monthly Payments</h2>
         <div class="chart">
             @foreach (var item in Model.MonthlyPayments)
@@ -125,7 +125,7 @@ else
                 @foreach (var item in Model.RecentActivities)
                 {
                     <tr>
-                        <td>@item.Date.ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td class="activity-date">@item.Date.ToString("dd MMM yyyy, hh:mm tt")</td>
                         <td>@item.Activity</td>
                         <td>@item.Description</td>
                     </tr>
@@ -144,45 +144,94 @@ else
         }
 
         .dashboard-cards {
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
+
+            .dashboard-cards .payment-total {
+                grid-column: span 2;
+            }
+
+            .dashboard-cards h3 {
+                font-size: 14px;
+                color: #475569;
+                margin: 0;
+            }
+
+            .dashboard-cards p {
+                font-size: 26px;
+                font-weight: bold;
+                color: #0F172A;
+                margin: 6px 0 0;
+                font-variant-numeric: tabular-nums;
+            }
 
         .dashboard-charts {
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-        }
-
-        .dashboard-cards h3 {
-            font-size: 14px;
-            color: #64748b;
-        }
-
-        .dashboard-cards p {
-            font-size: 24px;
-            font-weight: bold;
-            margin: 8px 0 0;
-        }
-
-        .dashboard-charts h2 {
-            font-size: 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .chart-row {
             display: grid;
-            grid-template-columns: minmax(85px, 1fr) minmax(0, 2fr) auto;
+            grid-template-columns: 100px minmax(0, 1fr) 42px;
             align-items: center;
             gap: 10px;
             margin: 10px 0;
             font-size: 14px;
         }
 
-            .chart-row meter {
-                width: 100%;
-                height: 14px;
+        .payment-chart .chart-row {
+            grid-template-columns: 100px minmax(0, 1fr) 108px;
+        }
+
+        .chart-row span {
+            overflow-wrap: anywhere;
+        }
+
+            .chart-row span:last-child {
+                text-align: right;
             }
 
-                .chart-row meter::-webkit-meter-optimum-value {
-                    background: #2563eb;
-                }
+        .chart-row meter {
+            width: 100%;
+            min-width: 0;
+            height: 16px;
+        }
 
+            .chart-row meter::-webkit-meter-optimum-value {
+                background: #2563EB;
+            }
+
+            .chart-row meter::-moz-meter-bar {
+                background: #2563EB;
+            }
+
+        .activity-date {
+            white-space: nowrap;
+        }
+
+        @@media (max-width: 900px) {
+            .dashboard-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-charts {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @@media (max-width: 400px) {
+            .dashboard-cards p {
+                font-size: 22px;
+            }
+
+            .chart-row, .payment-chart .chart-row {
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 4px 8px;
+            }
+
+                .chart-row meter {
+                    grid-column: 1 / -1;
+                    grid-row: 2;
+                }
+        }
     </style>
 }

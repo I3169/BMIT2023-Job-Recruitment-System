@@ -9,17 +9,29 @@
         (payment.PlanID != "Normal" && payment.PlanID != "Premium") ? "Unavailable" :
         Model.StartAtUtc > now ? "Scheduled" : "Active";
 }
-<section class="card">
-    <table class="table">
-        <tr><th>Subscription ID</th><td>@Model.Id</td></tr>
-        <tr><th>Company</th><td>@payment.Company.CompanyName</td></tr>
-        <tr><th>Plan</th><td>@payment.Plan.Name</td></tr>
-        <tr><th>Status</th><td>@state</td></tr>
-        <tr><th>Starts (MYT)</th><td>@Model.StartAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
-        <tr><th>Ends (MYT)</th><td>@Model.EndAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
-        <tr><th>Plan posting limit</th><td>@payment.Plan.JobPostingLimit</td></tr>
-        <tr><th>Current unexpired published jobs (company)</th><td>@ViewBag.ActivePostings</td></tr>
-    </table>
+<section class="card billing-panel billing-detail">
+    <dl>
+        <dt>Subscription ID</dt>
+        <dd>@Model.Id</dd>
+        <dt>Company</dt>
+        <dd>@payment.Company.CompanyName</dd>
+        <dt>Plan</dt>
+        <dd>@payment.Plan.Name</dd>
+        <dt>Status</dt>
+        <dd>@state</dd>
+        <dt>Starts (MYT)</dt>
+        <dd>@Model.StartAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</dd>
+        <dt>Ends (MYT)</dt>
+        <dd>@Model.EndAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</dd>
+        <dt>Plan posting limit</dt>
+        <dd>@payment.Plan.JobPostingLimit</dd>
+        <dt>Current unexpired published jobs (company)</dt>
+        <dd>@ViewBag.ActivePostings</dd>
+    </dl>
     <p><a asp-controller="AdminBilling" asp-action="PaymentDetail" asp-route-id="@Model.PaymentID">View payment</a></p>
-    <p><a asp-action="Subscriptions">Back to subscriptions</a></p>
+    <p><a class="btn-secondary" asp-action="Subscriptions">Back to subscriptions</a></p>
 </section>
+
+@section head {
+    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
+}

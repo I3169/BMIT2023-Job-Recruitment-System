@@ -1,0 +1,276 @@
+﻿/* Shared subscription and billing presentation. Loaded only by M10 pages. */
+.plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: 24px auto;
+}
+
+.plan-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 24px;
+}
+
+    .plan-card.premium {
+        border: 2px solid #C7A348;
+    }
+
+    .plan-card h2 {
+        margin: 0 0 12px;
+    }
+
+    .plan-card.premium h2 {
+        color: #854D0E;
+    }
+
+.plan-price {
+    font-size: 30px;
+    font-weight: 700;
+    color: #0F172A;
+    overflow-wrap: anywhere;
+}
+
+.plan-period {
+    color: #475569;
+    margin: 0 0 16px;
+}
+
+.plan-card h3 {
+    border-top: 1px solid #E2E8F0;
+    padding-top: 16px;
+    margin: 0;
+}
+
+.plan-features {
+    list-style: none;
+    margin: 12px 0 20px;
+    padding: 0;
+}
+
+    .plan-features li {
+        padding: 9px 0;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .plan-features span {
+        display: block;
+        font-size: 13px;
+        color: #475569;
+    }
+
+.plan-button {
+    margin-top: auto;
+    text-align: center;
+}
+
+.plan-note {
+    text-align: center;
+    color: #475569;
+}
+
+.billing-panel {
+    max-width: 850px;
+}
+
+.billing-detail dl {
+    display: grid;
+    grid-template-columns: minmax(120px, 190px) minmax(0, 1fr);
+    gap: 12px 16px;
+    margin: 0 0 20px;
+}
+
+.billing-detail dt {
+    font-weight: 600;
+}
+
+.billing-detail dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.billing-detail .actions {
+    margin-top: 16px;
+}
+
+.subscription-summary {
+    margin-bottom: 20px;
+}
+
+.posting-usage {
+    border-top: 1px solid #E2E8F0;
+    padding-top: 16px;
+}
+
+    .posting-usage h3 {
+        margin: 0;
+    }
+
+    .posting-usage progress {
+        display: block;
+        width: 100%;
+        height: 14px;
+        accent-color: #2563EB;
+    }
+
+    .posting-usage p {
+        margin: 8px 0 16px;
+        color: #475569;
+    }
+
+.billing-links {
+    border-top: 1px solid #E2E8F0;
+    padding-top: 16px;
+}
+
+.billing-search .field {
+    flex-basis: 140px;
+}
+
+    .billing-search .field:first-child {
+        flex: 2 1 240px;
+    }
+
+.billing-search .actions {
+    flex-wrap: nowrap;
+}
+
+.billing-table .table {
+    margin: 0;
+    min-width: 790px;
+}
+
+    .billing-table .table th, .billing-table .table td {
+        padding: 9px 10px;
+        overflow-wrap: normal;
+    }
+
+        .billing-table .table th, .billing-table .table td:not(:first-child) {
+            white-space: nowrap;
+        }
+
+        .billing-table .table td:first-child {
+            overflow-wrap: anywhere;
+            min-width: 155px;
+        }
+
+.billing-table .reference {
+    max-width: 200px;
+}
+
+.billing-form {
+    grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+    max-width: 720px;
+}
+
+    .billing-form > b {
+        padding-top: 10px;
+    }
+
+    .billing-form > section, .billing-form > span {
+        grid-column: 2 / -1;
+    }
+
+        .billing-form > span:empty {
+            display: none;
+        }
+
+.receipt {
+    max-width: 760px;
+    padding: 28px;
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+    .receipt h1 {
+        margin: 0 0 20px;
+    }
+
+.receipt-brand {
+    color: #0F172A;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.receipt table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.receipt th, .receipt td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid #E2E8F0;
+    overflow-wrap: anywhere;
+}
+
+.receipt-total {
+    background: #F1F5F9;
+}
+
+    .receipt-total td {
+        font-size: 18px;
+    }
+
+.receipt table + p {
+    margin-top: 16px;
+}
+
+.receipt-actions {
+    margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+    .plan-card, .receipt {
+        padding: 16px;
+    }
+
+    .billing-detail dl, .billing-form {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .billing-detail dd {
+        margin-bottom: 8px;
+    }
+
+    .billing-form > section, .billing-form > span {
+        grid-column: 1 / -1;
+    }
+
+    .billing-form > b {
+        padding-top: 0;
+    }
+
+    .receipt table {
+        table-layout: fixed;
+    }
+
+    .receipt th {
+        width: 40%;
+    }
+}
+
+@media print {
+    .receipt-actions {
+        display: none !important;
+    }
+
+    .receipt {
+        border: none;
+        max-width: none;
+        padding: 0;
+    }
+
+        .receipt tr {
+            break-inside: avoid;
+        }
+}

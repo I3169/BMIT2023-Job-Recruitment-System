@@ -1,27 +1,5 @@
-﻿/* Listing Tables */
-a {
-    text-decoration: none;
-    color: inherit;
-}
-table{
-    width: 100%;
-    border-collapse: collapse;
-}
-th {
-    background-color: #F8FAFC;
-    border: 1px solid #E2E8F0;
-}
-td {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-}
-[data-get]:hover {
-    background-color: #F1F5F9;
+﻿/* Classification links and clickable records. Table styles are shared in site.css. */
+.label-page [data-get]:hover {
+    background-color: #EFF6FF;
     cursor: pointer;
-}
-.asc::after {
-    content: " ▲"
-}
-.des::after {
-    content: " ▼"
 }

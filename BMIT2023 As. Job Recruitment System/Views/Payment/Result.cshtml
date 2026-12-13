@@ -5,20 +5,25 @@
     bool cancelled = ViewBag.Cancelled == true;
 }
 
-<section class="card billing-panel">
+<section class="card billing-panel billing-detail">
 
     @if (cancelled && Model.Status == "Pending")
     {
         <p>You returned from Stripe Checkout. Payment has not been confirmed yet.</p>
     }
 
-    <p><strong>Plan:</strong> @Model.Plan.Name</p>
-    <p><strong>Amount:</strong> RM @Model.Amount.ToString("N2")</p>
-    <p><strong>Status:</strong> <span class="status @(Model.Status == "Paid" && Model.FulfilledAtUtc.HasValue ? "status-positive" : Model.Status is "Pending" or "Paid" ? "status-warning" : "")">@(Model.Status == "Paid" && !Model.FulfilledAtUtc.HasValue ? "Review required" : Model.Status)</span></p>
+    <dl>
+        <dt>Plan</dt>
+        <dd>@Model.Plan.Name</dd>
+        <dt>Amount</dt>
+        <dd>RM @Model.Amount.ToString("N2")</dd>
+        <dt>Status</dt>
+        <dd><span class="status @(Model.Status == "Paid" && Model.FulfilledAtUtc.HasValue ? "status-positive" : Model.Status is "Pending" or "Paid" ? "status-warning" : "")">@(Model.Status == "Paid" && !Model.FulfilledAtUtc.HasValue ? "Review required" : Model.Status)</span></dd>
+    </dl>
 
     @if (Model.Status == "Pending")
     {
-        <p id="payment-message" role="status">Payment has not been verified yet.</p>
+        <p class="notice" id="payment-message" role="status">Payment has not been verified yet.</p>
         @if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
         {
             <p>Checkout was not linked to a Stripe session. Resume the same payment rather than starting another purchase.</p>
@@ -63,7 +68,7 @@
     }
     else if (Model.Status == "Paid")
     {
-        <p>Payment confirmed, but the subscription requires Admin review. Do not pay again.</p>
+        <p class="warning">Payment confirmed, but the subscription requires Admin review. Do not pay again.</p>
         <p><a asp-action="Receipt" asp-route-id="@Model.PaymentID">View payment receipt</a></p>
     }
     else
@@ -76,21 +81,14 @@
         <p><small>Sandbox transaction — no actual money charged.</small></p>
     }
 
-    <p>
-        <a asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a> |
-        <a asp-controller="Subscription" asp-action="MySubscription">My Subscription</a> |
-        <a asp-controller="Subscription" asp-action="Plans">View Plans</a>
-    </p>
+    <div class="actions billing-links">
+        <a class="btn-secondary" asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
+        <a class="btn-secondary" asp-controller="Subscription" asp-action="MySubscription">My Subscription</a>
+        <a class="btn-secondary" asp-controller="Subscription" asp-action="Plans">View Plans</a>
+    </div>
 
 </section>
 
-@section head {
-    <style>
-        .billing-panel {
-            max-width: 800px;
-        }
-    </style>
-}
 
 @section foot {
     <script>
@@ -152,4 +150,8 @@
             }, 10000);
         });
     </script>
+}
+
+@section head {
+    <link rel="stylesheet" href="~/css/billing.css" asp-append-version="true" />
 }
