@@ -2,7 +2,7 @@
 @using X.PagedList.Mvc.Core
 @model IPagedList<IndustryRecords>
 @{
-	string[] fields = ["Id", "Name", "Description","Appearance in companies"];
+	string[] fields = ["Id", "Name", "Description", "Appearance in company", "Appearance in category"];
 }
 
 <form id="deletion-form" asp-controller="Label" asp-action="IndustryDelete" method="post">
@@ -33,11 +33,16 @@
 		{
 			<tr>
 				<td><input type="checkbox" name="selectedIds" value="@industry.Id" /></td>
-				<td>@industry.Id</td>
+				<td data-get="/Label/IndustryDetails?id=@industry.Id">@industry.Id</td>
 				<td data-get="/Label/IndustryDetails?id=@industry.Id">@industry.Name</td>
 				<td>@industry.Description</td>
 				<td>@industry.AppearanceCount</td>
+				<td>@industry.CategoryAppearanceCount</td>
 			</tr>
+		}
+		@if (Model.Count() == 0)
+		{
+			<tr><td colspan="6">No record found.</td></tr>
 		}
 	</table>
 </form>

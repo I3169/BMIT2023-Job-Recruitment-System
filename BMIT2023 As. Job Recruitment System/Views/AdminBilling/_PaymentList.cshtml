@@ -1,0 +1,54 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<PaymentTransaction>
+
+@{
+    string search = ViewBag.Search;
+    string plan = ViewBag.Plan;
+    string status = ViewBag.Status;
+    string sort = ViewBag.Sort;
+    DateTime now = ViewBag.NowUtc;
+}
+<p>@Model.TotalItemCount matching record(s)</p>
+@if (Model.Count == 0)
+{
+    <p class="empty-state">No records found.</p>
+}
+else
+{
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
+        <table class="table">
+            <thead><tr><th>Company</th><th>Plan</th><th>Amount (RM)</th><th>Created (MYT)</th><th>Status</th><th>Details</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var state = p.Status == "Paid" && p.FulfilledAtUtc == null ||
+                        p.Status == "Pending" && p.StripeSessionID == null && p.CreatedAtUtc <= now.AddHours(-20)
+                        ? "Review required" : p.Status;
+                    <tr>
+                        <td>@p.Company.CompanyName</td>
+                        <td>@p.Plan.Name</td>
+                        <td>@p.Amount.ToString("N2")</td>
+                        <td>@p.CreatedAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td>@state</td>
+                        <td><a asp-action="PaymentDetail" asp-route-id="@p.PaymentID">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p>Page @Model.PageNumber of @Model.PageCount</p>
+    @if (Model.PageCount > 1)
+    {
+        var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+        var ajaxOptions = new AjaxOptions
+        {
+            HttpMethod = "get",
+            UpdateTargetId = "billing-results",
+            LoadingElementId = "#billing-loader"
+        };
+        @Html.PagedListPager(Model,
+            p => Url.Action("Payments", new { search, plan, status, sort, page = p }),
+            PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions))
+    }
+}

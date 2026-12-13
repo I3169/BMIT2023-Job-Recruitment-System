@@ -1,5 +1,4 @@
-﻿
-using BMIT2023_As._Job_Recruitment_System.Models;
+﻿using BMIT2023_As._Job_Recruitment_System.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Net.Mail;
 
@@ -42,7 +41,9 @@ public class SubscriptionReminderService(
         var nextWeek = now.AddDays(7);
         var lastWeek = now.AddDays(-7);
 
-        var subscriptions = await db.Subscriptions
+        // Only send reminders for valid terms without a renewal.
+        var validTerms = db.Subscriptions.ValidTerms();
+        var subscriptions = await validTerms
             .Include(s => s.Payment)
                 .ThenInclude(p => p.Plan)
             .Include(s => s.Payment)
@@ -58,12 +59,12 @@ public class SubscriptionReminderService(
                      s.EndAtUtc >= lastWeek &&
                      s.ExpiryNoticeSentAtUtc == null)
                 ))
-            .Where(s => !db.Subscriptions.Any(next =>
+            .Where(s => !validTerms.Any(next =>
                 next.Payment.CompanyID == s.Payment.CompanyID &&
                 next.Id != s.Id &&
                 (s.EndAtUtc > now
                     ? next.StartAtUtc <= s.EndAtUtc && next.EndAtUtc > s.EndAtUtc
-                    : next.StartAtUtc >= s.EndAtUtc && next.StartAtUtc <= now)))
+                    : next.StartAtUtc >= s.EndAtUtc && next.StartAtUtc <= now && next.EndAtUtc > now)))
             .ToListAsync(cancellationToken);
 
         foreach (var subscription in subscriptions)
@@ -87,18 +88,18 @@ public class SubscriptionReminderService(
                     new MailAddress(company.Email, company.CompanyName));
 
                 mail.Subject = expired
-                    ? "[TEST] Your subscription has expired"
-                    : "[TEST] Your subscription expires soon";
+                    ? "JobPls: Your subscription has expired"
+                    : "JobPls: Your subscription expires soon";
 
                 mail.Body =
                     $"Hello {company.CompanyName},\n\n" +
                     $"Your {plan.Name} subscription for " +
                     $"{company.CompanyName} " +
                     $"{(expired ? "expired" : "expires")} on " +
-                    $"{subscription.EndAtUtc:dd MMM yyyy HH:mm} UTC.\n\n" +
+                    $"{subscription.EndAtUtc.AddHours(8):dd MMM yyyy, hh:mm tt} MYT.\n\n" +
                     "Visit My Subscription to view your status " +
                     "and purchase your next subscription.\n\n" +
-                    "JobPls (TEST)";
+                    "JobPls";
 
                 await hp.SendEmailAsync(
                     mail, cancellationToken);

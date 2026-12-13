@@ -22,7 +22,6 @@ public class DashboardApplicantVM
     public string? ResumeFile { get; set; }     // file name only (ApplicationDocument.FilePath)
     public string? Location { get; set; }       // JobSeeker.Location
     public decimal? PreferredSalary { get; set; } // JobApplication.ExpectedSalary
-    public string? Phone { get; set; }          // User.Phone (for SMS)
     public List<string> SkillList { get; set; } = [];   // Tag names of the job seeker
 
     // Read-only helpers (not stored)

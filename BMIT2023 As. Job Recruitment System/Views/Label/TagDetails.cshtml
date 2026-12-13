@@ -29,16 +29,18 @@
 </form>
 <br>
 
-<form data-ajax="true" data-ajax-update="#target">
-	<input type="hidden" name="id" value="@Model.Id" />
-
-	<input type="search" name="name" autofocus data-trim />
-
-	<button>Search</button>
-	<button type="submit" form="deletion-form">Remove</button>
-</form>
-<br />
+<div>
+	<a data-ajax="true"
+	   data-ajax-update="#target"
+	   data-ajax-loading="#loader"
+	   href="?id=@ViewBag.Id&type=job">Jobs</a>
+	<span> | </span>
+	<a data-ajax="true"
+	   data-ajax-update="#target"
+	   data-ajax-loading="#loader"
+	   href="?id=@ViewBag.Id&type=jobseeker">Job Seekers</a>
+</div>
 
 <div id="target">
-	<partial name="_JobTagTable" />
+	<partial name="_UserTagTable" />
 </div>

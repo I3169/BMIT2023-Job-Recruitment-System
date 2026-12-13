@@ -1,49 +1,45 @@
-﻿@model IReadOnlyList<Announcement>
+﻿@using X.PagedList
+@model IPagedList<AnnouncementAdminVM>
 
 @{
     ViewBag.Title = "Manage Announcements";
+    string search = ViewBag.Search;
+    string status = ViewBag.Status;
+    string sort = ViewBag.Sort;
 }
 
 <p><a class="btn-primary" asp-action="Create">Create announcement</a></p>
 
-@if (Model.Count == 0)
-{
-    <p class="empty-state">No announcements found.</p>
-}
-else
-{
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Title</th>
-                    <th>Created (UTC)</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var announcement in Model)
-                {
-                    <tr>
-                        <td>@announcement.Title</td>
-                        <td>@announcement.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                        <td>
-                            <div class="actions">
-                                <a class="btn-secondary" asp-action="Edit"
-                                   asp-route-id="@announcement.Id">Edit</a>
-
-                                <form asp-action="Delete"
-                                      asp-route-id="@announcement.Id"
-                                      asp-antiforgery="true"
-                                      method="post"
-                                      onsubmit="return confirm('Remove this announcement?');">
-                                    <button class="btn-danger" type="submit">Remove</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<form asp-action="Index" method="get"
+      data-ajax="true" data-ajax-update="#announcement-results"
+      data-ajax-loading="#announcement-loader" class="search-form card">
+    <div class="field">
+        <label for="search">Search by title or content</label>
+        <input id="search" name="search" type="search" value="@search" />
     </div>
-}
+    <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="published" selected="@(status == "published")">Published</option>
+            <option value="deleted" selected="@(status == "deleted")">Deleted</option>
+            <option value="all" selected="@(status == "all")">All</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+            <option value="newest" selected="@(sort == "newest")">Newest first</option>
+            <option value="oldest" selected="@(sort == "oldest")">Oldest first</option>
+            <option value="title-asc" selected="@(sort == "title-asc")">Title A–Z</option>
+            <option value="title-desc" selected="@(sort == "title-desc")">Title Z–A</option>
+        </select>
+    </div>
+    <button type="submit">Apply</button>
+    <a class="btn-secondary" asp-action="Index">Clear</a>
+    <img src="~/images/loader.gif" id="announcement-loader"
+         alt="Loading announcements" style="display: none" />
+</form>
+
+<div id="announcement-results" aria-live="polite">
+    <partial name="_AnnouncementList" model="Model" />
+</div>

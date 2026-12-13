@@ -9,12 +9,9 @@ public class HomeController(DB db) : Controller
     [HttpGet]
     public IActionResult Index()
     {
-        // Add no tracking for the read-only list.
         var latest = db.Announcements
-            .AsNoTracking()
             .Where(a => !a.IsDeleted)
             .OrderByDescending(a => a.CreatedAt)
-            .ThenByDescending(a => a.Id)
             .Take(3)
             .ToList();
 

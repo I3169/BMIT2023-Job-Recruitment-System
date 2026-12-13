@@ -6,7 +6,7 @@
 }
 
 <div class="receipt">
-    <h2>Electronic Receipt — TEST</h2>
+    <h2>Electronic Receipt</h2>
     <p class="receipt-brand">JobPls</p>
     @if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
     {
@@ -17,7 +17,7 @@
     <table>
         <tr><th>Company</th><td>@Model.Company.CompanyName</td></tr>
         <tr><th>Product</th><td>@Model.Plan.Name (@Model.PlanID)</td></tr>
-        <tr><th>Payment date (UTC)</th><td>@Model.PaidAtUtc?.ToString("dd MMM yyyy HH:mm")</td></tr>
+        <tr><th>Payment date (MYT)</th><td>@Model.PaidAtUtc?.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
         <tr><th>Payment status</th><td>Paid</td></tr>
         <tr><th>Total paid</th><td><strong>RM @Model.Amount.ToString("N2")</strong></td></tr>
     </table>
@@ -25,21 +25,25 @@
     @if (Model.Subscription is { } term)
     {
         <p>@(string.IsNullOrWhiteSpace(Model.StripeSessionID) ? "Sample subscription record." : "Payment confirmed and subscription purchased.")</p>
-        <p><strong>Starts (UTC):</strong> @term.StartAtUtc.ToString("dd MMM yyyy HH:mm")</p>
-        <p><strong>Ends (UTC):</strong> @term.EndAtUtc.ToString("dd MMM yyyy HH:mm")</p>
+        <p><strong>Starts (MYT):</strong> @term.StartAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</p>
+        <p><strong>Ends (MYT):</strong> @term.EndAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</p>
     }
     else
     {
         <p><strong>Payment received; purchase awaiting administrator review.</strong></p>
     }
 
-    <p><small>@(string.IsNullOrWhiteSpace(Model.StripeSessionID) ? "Local sample only — not verified by Stripe." : "Stripe TEST transaction — no real money was charged.") This is not a tax invoice.</small></p>
+    <p><small>@(string.IsNullOrWhiteSpace(Model.StripeSessionID) ? "Local sample only — not verified by Stripe." : "Sandbox transaction — no actual money was charged.") This is not a tax invoice.</small></p>
 </div>
 
 <div class="receipt-actions actions">
     <button type="button" onclick="window.print()">Print / Save as PDF</button>
 
-    @if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="AdminBilling" asp-action="PaymentDetail" asp-route-id="@Model.PaymentID">Back to payment</a>
+    }
+    else if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
     {
         <span>Sample receipts are not emailed.</span>
     }
@@ -47,7 +51,7 @@
     {
         <form asp-controller="Payment" asp-action="EmailReceipt" asp-route-id="@Model.PaymentID"
               method="post" asp-antiforgery="true" class="inline-form">
-            <button class="btn-secondary" type="submit">Email My Receipt</button>
+            <button class="btn-secondary" type="submit">Retry Receipt Email</button>
         </form>
     }
     else
@@ -55,7 +59,10 @@
         <span>Receipt email sent.</span>
     }
 
-    <a class="btn-secondary" asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
+    @if (!User.IsInRole("Admin"))
+    {
+        <a class="btn-secondary" asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
+    }
 </div>
 
 @section head {

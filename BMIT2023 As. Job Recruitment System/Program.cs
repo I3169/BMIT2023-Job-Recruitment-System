@@ -13,7 +13,6 @@ builder.Services.AddControllersWithViews(options =>
 
 builder.Services.AddSqlServer<DB>($@"
     Data Source=(LocalDB)\MSSQLLocalDB;
-    Database=JobPlsDB;
     AttachDbFilename={builder.Environment.ContentRootPath}\DB.mdf;
     Integrated Security=True;
     TrustServerCertificate=True;
@@ -45,8 +44,12 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Enable only after database and email integration have been verified.
-// builder.Services.AddHostedService<SubscriptionReminderService>();
+// Add payment verification and optional email reminders.
+builder.Services.AddScoped<PaymentService>();
+if (builder.Configuration.GetValue("Payments:AutoVerify", true))
+    builder.Services.AddHostedService<PaymentVerificationService>();
+if (builder.Configuration.GetValue<bool>("Payments:SendReminders"))
+    builder.Services.AddHostedService<SubscriptionReminderService>();
 
 var app = builder.Build();
 

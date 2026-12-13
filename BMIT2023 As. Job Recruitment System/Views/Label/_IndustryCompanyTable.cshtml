@@ -38,6 +38,10 @@
 				<td>@company.Description</td>
 			</tr>
 		}
+		@if (Model.companies.Count() == 0)
+		{
+			<tr><td colspan="5">No record found.</td></tr>
+		}
 	</table>
 	<input type="hidden" name="id" value="@Model.Id">
 </form>

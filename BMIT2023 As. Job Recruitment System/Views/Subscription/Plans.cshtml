@@ -29,21 +29,8 @@ else
 
                 <p>Per calendar month</p>
 
-                <ul>
-                    <li>
-                        Up to @p.JobPostingLimit active job postings
-                    </li>
-
-                    <li>Renew in advance or after expiry</li>
-
-                    @if (p.Id == "Premium")
-                    {
-                        @* <li class="text-muted">Premium highlighting is not yet available.</li> *@
-                        <li>Premium Company badge and job highlighting</li>
-                        <li>Priority in relevance search results</li>
-                        <li>Advanced applicant filters and recruitment analytics</li>
-                    }
-                </ul>
+                <p>Renew in advance or after expiry.</p>
+                @* <li class="text-muted">Premium highlighting is not yet available.</li> *@
 
                 @if (p.Price >= 2m && p.Price <= 99999.99m &&
                     decimal.Round(p.Price, 2) == p.Price &&
@@ -63,6 +50,72 @@ else
             </div>
         }
 
+    </div>
+
+    <h2>Compare Plans</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Plan comparison">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Feature</th>
+                    @foreach (var p in Model)
+                    {
+                        <th scope="col">@p.Name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Monthly price</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>RM @p.Price.ToString("N2")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Active job postings</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@p.JobPostingLimit</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Applicant management and interview scheduling</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>Included</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Premium Company badge and job highlighting</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Priority in relevance search results</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Applicant experience and salary filters</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+                <tr>
+                    <th scope="row">Job view statistics in applicant dashboard</th>
+                    @foreach (var p in Model)
+                    {
+                        <td>@(p.Id == "Premium" ? "Included" : "—")</td>
+                    }
+                </tr>
+            </tbody>
+        </table>
     </div>
 }
 
@@ -100,11 +153,6 @@ else
             font-variant-numeric: tabular-nums;
         }
 
-        .plan-card ul {
-            flex: 1;
-            padding-left: 20px;
-            line-height: 1.8;
-        }
 
         .plan-button {
             align-self: flex-start;

@@ -2,19 +2,12 @@
 @using BMIT2023_As._Job_Recruitment_System.Models
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @inject DB db
-@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 
 @{
     var loggedIn = User.Identity?.IsAuthenticated == true;
     var isAdmin = User.IsInRole("Admin");
     var isEmployer = User.IsInRole("Employer");
     var isJobSeeker = User.IsInRole("JobSeeker");
-    // TestLogin is available only in a local Debug development build.
-    var canUseTestLogin = false;
-#if DEBUG
-    canUseTestLogin = Environment.EnvironmentName == "Development" &&
-        Context.Connection.RemoteIpAddress is { } remote && System.Net.IPAddress.IsLoopback(remote);
-#endif
     var page = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var title = ViewBag.Title as string;
@@ -53,92 +46,118 @@
             <div class="container">
                 <a class="logo" asp-controller="Home" asp-action="Index">JobPls<span>.</span></a>
 
-                <div class="nav-menu">
-                    <div class="nav-links">
-                        <a class="@(page == "Home" ? "active" : "")"
-                           asp-controller="Home" asp-action="Index">Home</a>
+                <div class="nav-links">
+                    <a class="@(page == "Home" ? "active" : "")"
+                       asp-controller="Home" asp-action="Index">Home</a>
 
-                        @if (!loggedIn || isJobSeeker)
+                    @if (!loggedIn || isJobSeeker)
+                    {
+                        <a class="@(page == "JobSearch" && (action is not ("Saved" or "Recommended")) ? "active" : "")"
+                           asp-controller="JobSearch" asp-action="Index">Find Jobs</a>
+                    }
+
+                    @if (isJobSeeker)
+                    {
+                        <details class="nav-group" name="main-nav">
+                            <summary class="@(page == "JobSearch" && (action is "Saved" or "Recommended") ? "active" : "")">My Jobs</summary>
+                            <div class="nav-sub">
+                                <a class="@(page == "JobSearch" && action == "Saved" ? "active" : "")" asp-controller="JobSearch" asp-action="Saved">Saved Jobs</a>
+                                <a class="@(page == "JobSearch" && action == "Recommended" ? "active" : "")" asp-controller="JobSearch" asp-action="Recommended">Recommended Jobs</a>
+                            </div>
+                        </details>
+                        <details class="nav-group" name="main-nav">
+                            <summary class="@((page is "Application" or "Interview") ? "active" : "")">Applications</summary>
+                            <div class="nav-sub">
+                                <a class="@(page == "Application" ? "active" : "")" asp-controller="Application" asp-action="History">My Applications</a>
+                                <a class="@(page == "Interview" ? "active" : "")" asp-controller="Interview" asp-action="List">My Interviews</a>
+                            </div>
+                        </details>
+                        <a class="@(page == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index">My Profile</a>
+                    }
+
+                    @if (isEmployer)
+                    {
+                        <a class="@(page == "JobPosting" ? "active" : "")" asp-controller="JobPosting" asp-action="Index">Job Postings</a>
+                        <a class="@(page == "ApplicantDashboard" ? "active" : "")" asp-controller="ApplicantDashboard" asp-action="Index">Applicants</a>
+                        <details class="nav-group" name="main-nav">
+                            <summary class="@((page is "Slot" or "Interview") ? "active" : "")">Interviews</summary>
+                            <div class="nav-sub">
+                                <a class="@(page == "Interview" && action != "Calendar" ? "active" : "")" asp-controller="Interview" asp-action="List">Interviews</a>
+                                <a class="@(page == "Slot" ? "active" : "")" asp-controller="Slot" asp-action="Index">My Slots</a>
+                                <a class="@(page == "Interview" && action == "Calendar" ? "active" : "")" asp-controller="Interview" asp-action="Calendar">Calendar</a>
+                            </div>
+                        </details>
+                        <details class="nav-group" name="main-nav">
+                            <summary class="@((page is "Subscription" or "Payment") ? "active" : "")">Subscription</summary>
+                            <div class="nav-sub">
+                                <a class="@(page == "Subscription" && action == "MySubscription" ? "active" : "")" asp-controller="Subscription" asp-action="MySubscription">My Subscription</a>
+                                <a class="@(page == "Subscription" && (action is "Plans" or "Checkout") ? "active" : "")" asp-controller="Subscription" asp-action="Plans">Subscription Plans</a>
+                                <a class="@(page == "Subscription" && action == "SubscriptionHistory" ? "active" : "")" asp-controller="Subscription" asp-action="SubscriptionHistory">Subscription History</a>
+                                <a class="@(page == "Payment" || (page == "Subscription" && action == "PaymentHistory") ? "active" : "")" asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
+                            </div>
+                        </details>
+                        <a class="@(page == "Company" ? "active" : "")" asp-controller="Company" asp-action="Index">Company Profile</a>
+                    }
+
+                    @if (isAdmin)
+                    {
+                        <a class="@(page == "Admin" && action == "Index" ? "active" : "")" asp-controller="Admin" asp-action="Index">Dashboard</a>
+                        <details class="nav-group" name="main-nav">
+                            <summary class="@((page == "Admin" && (action is "Users" or "Detail")) || page == "Announcement" ? "active" : "")">System</summary>
+                            <div class="nav-sub">
+                                <a class="@(page == "Admin" && (action is "Users" or "Detail") ? "active" : "")" asp-controller="Admin" asp-action="Users">Manage Users</a>
+                                <a class="@(page == "Announcement" ? "active" : "")" asp-controller="Announcement" asp-action="Index">Manage Announcements</a>
+                            </div>
+                        </details>
+                        <details class="nav-group" name="main-nav">
+                            <summary class="@(page == "Label" ? "active" : "")">Job Setup</summary>
+                            <div class="nav-sub">
+                                <a class="@(page == "Label" && action?.StartsWith("Industry") == true ? "active" : "")" asp-controller="Label" asp-action="IndustryManagement">Industries</a>
+                                <a class="@(page == "Label" && action?.StartsWith("Category") == true ? "active" : "")" asp-controller="Label" asp-action="CategoryManagement">Categories</a>
+                                <a class="@(page == "Label" && action?.StartsWith("Tag") == true ? "active" : "")" asp-controller="Label" asp-action="TagManagement">Tags</a>
+                            </div>
+                        </details>
+                        <details class="nav-group" name="main-nav">
+                            <summary class="@(page == "AdminBilling" ? "active" : "")">Billing</summary>
+                            <div class="nav-sub">
+                                <a class="@(page == "AdminBilling" && (action is "Plans" or "EditPlan") ? "active" : "")" asp-controller="AdminBilling" asp-action="Plans">Manage Plans</a>
+                                <a class="@(page == "AdminBilling" && (action is "Payments" or "PaymentDetail" or "Receipt") ? "active" : "")" asp-controller="AdminBilling" asp-action="Payments">Manage Payments</a>
+                                <a class="@(page == "AdminBilling" && (action is "Subscriptions" or "SubscriptionDetail") ? "active" : "")" asp-controller="AdminBilling" asp-action="Subscriptions">Manage Subscriptions</a>
+                            </div>
+                        </details>
+                    }
+
+                    @if (!loggedIn)
+                    {
+                        <a class="@(page == "Subscription" && action == "Plans" ? "active" : "")" asp-controller="Subscription" asp-action="Plans">Subscription Plans</a>
+                    }
+                </div>
+
+                <div class="account">
+                    <a class="notification-link" asp-controller="PublicAnnouncement" asp-action="List" title="Announcements">
+                        <img src="~/images/notification.png" class="notification" alt="Announcements" />
+                        @if (hasNewAnnouncements)
                         {
-                            <a class="@(page == "JobSearch" && action == "Index" ? "active" : "")"
-                               asp-controller="JobSearch" asp-action="Index">Find Jobs</a>
+                            <span id="announcement-notification">
+                                <span class="unread" aria-hidden="true"></span>
+                                <span class="screen-reader">Unread announcements available</span>
+                            </span>
                         }
+                    </a>
 
-                        @if (isJobSeeker)
-                        {
-                            <a class="@(page == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index">My Profile</a>
-                            <a class="@(page == "JobSearch" && action == "Saved" ? "active" : "")" asp-controller="JobSearch" asp-action="Saved">Saved Jobs</a>
-                            <a class="@(page == "JobSearch" && action == "Recommended" ? "active" : "")" asp-controller="JobSearch" asp-action="Recommended">Recommended</a>
-                            <a class="@(page == "Application" ? "active" : "")" asp-controller="Application" asp-action="History">My Applications</a>
-                            <a class="@(page == "Interview" ? "active" : "")" asp-controller="Interview" asp-action="List">My Interviews</a>
-                        }
+                    @if (loggedIn)
+                    {
+                        <span class="username">@(User.Identity?.Name ?? "Account")</span>
 
-                        @if (isEmployer)
-                        {
-                            <a class="@(page == "Company" ? "active" : "")" asp-controller="Company" asp-action="Index">Company Profile</a>
-                            <a class="@(page == "JobPosting" ? "active" : "")" asp-controller="JobPosting" asp-action="Index">Job Postings</a>
-                            <a class="@(page == "Slot" ? "active" : "")" asp-controller="Slot" asp-action="Index">My Slots</a>
-                            <a class="@(page == "Interview" && action != "Calendar" ? "active" : "")" asp-controller="Interview" asp-action="List">Interviews</a>
-                            <a class="@(page == "Interview" && action == "Calendar" ? "active" : "")" asp-controller="Interview" asp-action="Calendar">Calendar</a>
-                            <a class="@(page == "ApplicantDashboard" ? "active" : "")" asp-controller="ApplicantDashboard" asp-action="Index">Applicants</a>
-                            <a class="@(page == "Subscription" && action != "PaymentHistory" && action != "Plans" ? "active" : "")"
-                               asp-controller="Subscription" asp-action="MySubscription">My Subscription</a>
-                            <a class="@(page == "Payment" || (page == "Subscription" && action == "PaymentHistory") ? "active" : "")"
-                               asp-controller="Subscription" asp-action="PaymentHistory">Payment History</a>
-                        }
-
-                        @if (isAdmin)
-                        {
-                            <a class="@(page == "AdminDashboard" ? "active" : "")"
-                               asp-controller="AdminDashboard" asp-action="Index">Dashboard</a>
-                            <a class="@(page == "AdminUser" ? "active" : "")"
-                               asp-controller="AdminUser" asp-action="Index">Manage Users</a>
-                            <a class="@(page == "Announcement" ? "active" : "")"
-                               asp-controller="Announcement" asp-action="Index">Manage Announcements</a>
-                            <a class="@(page == "SubscriptionPlan" ? "active" : "")"
-                               asp-controller="SubscriptionPlan" asp-action="Index">Manage Plans</a>
-                            <a class="@(page == "Label" && action?.StartsWith("Industry") == true ? "active" : "")" asp-controller="Label" asp-action="IndustryManagement">Industries</a>
-                            <a class="@(page == "Label" && action?.StartsWith("Category") == true ? "active" : "")" asp-controller="Label" asp-action="CategoryManagement">Categories</a>
-                            <a class="@(page == "Label" && action?.StartsWith("Tag") == true ? "active" : "")" asp-controller="Label" asp-action="TagManagement">Tags</a>
-                        }
-
-                        @if (!loggedIn)
-                        {
-                            <a asp-controller="Subscription" asp-action="Plans">Subscription Plans</a>
-                        }
-
-                        <a class="@(page == "PublicAnnouncement" ? "active" : "")"
-                           asp-controller="PublicAnnouncement" asp-action="List">
-                            Announcements
-                            @if (hasNewAnnouncements)
-                            {
-                                <span id="announcement-notification">
-                                    <span class="unread" aria-hidden="true"></span>
-                                    <span class="screen-reader">Unread announcements available</span>
-                                </span>
-                            }
-                        </a>
-                    </div>
-
-                    <div class="account">
-                        @if (loggedIn)
-                        {
-                            <span class="username">@(User.Identity?.Name ?? "Account")</span>
-
-                            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
-                                <button type="submit" class="sign-button">Sign out</button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a asp-controller="Account" asp-action="Register">Register</a>
-                            <a class="sign-button" asp-controller="Account" asp-action="Login">Sign in</a>
-                            @if (canUseTestLogin)
-                            {
-                                <a asp-controller="TestLogin" asp-action="Index">Test sign in</a>
-                            }
-                        }
-                    </div>
+                        <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                            <button type="submit" class="sign-button">Sign out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Register">Register</a>
+                        <a class="sign-button" asp-controller="Account" asp-action="Login">Sign in</a>
+                    }
                 </div>
             </div>
         </nav>
@@ -184,4 +203,3 @@
     @RenderSection("foot", required: false)
 </body>
 </html>
-

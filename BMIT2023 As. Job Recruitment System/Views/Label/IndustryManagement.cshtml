@@ -21,10 +21,3 @@
 <div id="target">
 	<partial name="_IndustryTable" />
 </div>
-
-@if (TempData["undeletedIndustries"] != null)
-{
-	<script>
-		alert("The following industries are not deleted as they are still used by companies or categories: @TempData["undeletedIndustries"]");
-	</script>
-}

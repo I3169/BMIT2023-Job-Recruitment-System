@@ -14,11 +14,11 @@
 
     <p><strong>Plan:</strong> @Model.Plan.Name</p>
     <p><strong>Amount:</strong> RM @Model.Amount.ToString("N2")</p>
-    <p><strong>Status:</strong> <span class="status @(Model.Status == "Paid" ? "status-positive" : Model.Status == "Pending" ? "status-warning" : "")">@Model.Status</span></p>
+    <p><strong>Status:</strong> <span class="status @(Model.Status == "Paid" && Model.FulfilledAtUtc.HasValue ? "status-positive" : Model.Status is "Pending" or "Paid" ? "status-warning" : "")">@(Model.Status == "Paid" && !Model.FulfilledAtUtc.HasValue ? "Review required" : Model.Status)</span></p>
 
     @if (Model.Status == "Pending")
     {
-        <p>Payment has not been verified. This purchase has not created a subscription.</p>
+        <p id="payment-message" role="status">Payment has not been verified yet.</p>
         @if (string.IsNullOrWhiteSpace(Model.StripeSessionID))
         {
             <p>Checkout was not linked to a Stripe session. Resume the same payment rather than starting another purchase.</p>
@@ -26,9 +26,9 @@
         <div class="actions">
             @if (!string.IsNullOrWhiteSpace(Model.StripeSessionID))
             {
-                <form asp-controller="Payment" asp-action="ConfirmPayment" method="post" asp-antiforgery="true">
+                <form id="verify-payment" asp-controller="Payment" asp-action="ConfirmPayment" data-check-url="@Url.Action("CheckPayment", "Payment")" method="post" asp-antiforgery="true">
                     <input type="hidden" name="id" value="@Model.PaymentID" />
-                    <button type="submit">Verify Payment with Stripe</button>
+                    <button type="submit">Check payment</button>
                 </form>
             }
             <form asp-controller="Payment" asp-action="ResumeCheckout" method="post" asp-antiforgery="true">
@@ -49,9 +49,17 @@
                 : "Stripe payment confirmed. Your subscription purchase is successful.")
         </p>
         <p><strong>Subscription status:</strong> @status</p>
-        <p><strong>Starts (UTC):</strong> @term.StartAtUtc.ToString("dd MMM yyyy HH:mm")</p>
-        <p><strong>Ends (UTC):</strong> @term.EndAtUtc.ToString("dd MMM yyyy HH:mm")</p>
+        <p><strong>Starts (MYT):</strong> @term.StartAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</p>
+        <p><strong>Ends (MYT):</strong> @term.EndAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</p>
         <p><a asp-action="Receipt" asp-route-id="@Model.PaymentID">View electronic receipt</a></p>
+        @if (Model.ReceiptEmailSentAtUtc.HasValue)
+        {
+            <p>Receipt email sent.</p>
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.StripeSessionID))
+        {
+            <p>Receipt email not recorded as sent. You can retry from the receipt page.</p>
+        }
     }
     else if (Model.Status == "Paid")
     {
@@ -61,6 +69,11 @@
     else
     {
         <p>This checkout did not create a subscription. If it has expired, you may select a plan again.</p>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.StripeSessionID))
+    {
+        <p><small>Sandbox transaction — no actual money charged.</small></p>
     }
 
     <p>
@@ -77,4 +90,66 @@
             max-width: 800px;
         }
     </style>
+}
+
+@section foot {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('verify-payment');
+            if (!(form instanceof HTMLFormElement)) return;
+
+            const url = form.dataset.checkUrl;
+            const message = document.getElementById('payment-message');
+            const button = form.querySelector('button');
+            if (!url || !message || !button) return;
+
+            let attempts = 0;
+            let checking = false;
+
+            // Check the payment automatically, using the form's antiforgery token.
+            const check = async () => {
+                if (checking) return;
+                checking = true;
+                attempts++;
+                button.disabled = true;
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+
+                    if (!response.ok || response.redirected) {
+                        message.textContent = 'Unable to check payment. Refresh or sign in again.';
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (data && typeof data.status === 'string') {
+                        message.textContent = data.message;
+                        if (data.status !== 'Pending') location.reload();
+                    } else {
+                        message.textContent = 'Sign in again or refresh the page.';
+                    }
+                } catch {
+                    message.textContent = 'Unable to check payment. Try again later.';
+                } finally {
+                    checking = false;
+                    button.disabled = false;
+                }
+            };
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                check();
+            });
+
+            check();
+            const timer = setInterval(function () {
+                if (attempts >= 5) clearInterval(timer);
+                else check();
+            }, 10000);
+        });
+    </script>
 }

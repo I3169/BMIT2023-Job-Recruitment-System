@@ -1,0 +1,188 @@
+﻿@using System.Globalization
+@model AdminDashboardVM
+
+@{
+    ViewBag.Title = "Admin Dashboard";
+    decimal paymentMax = Math.Max(1m, Model.MonthlyPayments.Select(m => m.Amount).DefaultIfEmpty(0m).Max());
+    int subscriptionMax = Math.Max(1, Math.Max(Model.ActiveNormalCount, Model.ActivePremiumCount));
+    int userMax = Math.Max(1, Math.Max(Model.JobSeekerCount, Math.Max(Model.CompanyCount, Model.AdminCount)));
+    int applicationMax = Math.Max(1, Model.ApplicationCounts.Select(a => a.Count).DefaultIfEmpty(0).Max());
+}
+
+<div class="dashboard-cards">
+    <section class="card">
+        <h3>Total Users</h3>
+        <p>@Model.UserCount</p>
+        <small>@Model.BlockedUserCount blocked</small>
+    </section>
+    <section class="card">
+        <h3>Job Seekers</h3>
+        <p>@Model.JobSeekerCount</p>
+    </section>
+    <section class="card">
+        <h3>Companies</h3>
+        <p>@Model.CompanyCount</p>
+    </section>
+    <section class="card">
+        <h3>Available Jobs</h3>
+        <p>@Model.ActiveVacancyCount</p>
+    </section>
+    <section class="card">
+        <h3>Applications</h3>
+        <p>@Model.ApplicationCount</p>
+    </section>
+    <section class="card">
+        <h3>Active Subscriptions</h3>
+        <p>@(Model.ActiveNormalCount + Model.ActivePremiumCount)</p>
+    </section>
+    <section class="card">
+        <h3>Total Payments</h3>
+        <p>RM @Model.TestPaymentTotal.ToString("N2")</p>
+    </section>
+</div>
+
+<p class="text-muted">Payment figures include sandbox and sample records; no actual money was charged.</p>
+
+<div class="dashboard-charts">
+    <section class="card">
+        <h2>Monthly Payments</h2>
+        <div class="chart">
+            @foreach (var item in Model.MonthlyPayments)
+            {
+                <div class="chart-row">
+                    <span>@item.Month.ToString("MMM yyyy")</span>
+                    <meter aria-label="@item.Month.ToString("MMM yyyy") payment amount"
+                           min="0" max="@paymentMax.ToString(CultureInfo.InvariantCulture)"
+                           value="@item.Amount.ToString(CultureInfo.InvariantCulture)"></meter>
+                    <span>RM @item.Amount.ToString("N2")</span>
+                </div>
+            }
+        </div>
+    </section>
+    <section class="card">
+        <h2>User Distribution</h2>
+        <div class="chart">
+            <div class="chart-row">
+                <span>Job Seeker</span>
+                <meter aria-label="Job seekers" min="0" max="@userMax" value="@Model.JobSeekerCount"></meter>
+                <span>@Model.JobSeekerCount</span>
+            </div>
+            <div class="chart-row">
+                <span>Company</span>
+                <meter aria-label="Companies" min="0" max="@userMax" value="@Model.CompanyCount"></meter>
+                <span>@Model.CompanyCount</span>
+            </div>
+            <div class="chart-row">
+                <span>Admin</span>
+                <meter aria-label="Admins" min="0" max="@userMax" value="@Model.AdminCount"></meter>
+                <span>@Model.AdminCount</span>
+            </div>
+        </div>
+    </section>
+    <section class="card">
+        <h2>Application Status</h2>
+        <div class="chart">
+            @foreach (var item in Model.ApplicationCounts)
+            {
+                <div class="chart-row">
+                    <span>@item.Status</span>
+                    <meter aria-label="@item.Status applications" min="0" max="@applicationMax" value="@item.Count"></meter>
+                    <span>@item.Count</span>
+                </div>
+            }
+        </div>
+    </section>
+    <section class="card">
+        <h2>Active Subscriptions</h2>
+        <div class="chart">
+            <div class="chart-row">
+                <span>Normal</span>
+                <meter aria-label="Active Normal subscriptions" min="0" max="@subscriptionMax" value="@Model.ActiveNormalCount"></meter>
+                <span>@Model.ActiveNormalCount</span>
+            </div>
+            <div class="chart-row">
+                <span>Premium</span>
+                <meter aria-label="Active Premium subscriptions" min="0" max="@subscriptionMax" value="@Model.ActivePremiumCount"></meter>
+                <span>@Model.ActivePremiumCount</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<h2>Recent Activity</h2>
+@if (Model.RecentActivities.Count == 0)
+{
+    <p class="empty-state">No recent activity.</p>
+}
+else
+{
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Recent activity">
+        <table class="table">
+            <thead>
+                <tr><th>Date (MYT)</th><th>Activity</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.RecentActivities)
+                {
+                    <tr>
+                        <td>@item.Date.ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td>@item.Activity</td>
+                        <td>@item.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section head {
+    <style>
+        .dashboard-cards, .dashboard-charts {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-cards {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+        }
+
+        .dashboard-charts {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+        }
+
+        .dashboard-cards h3 {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .dashboard-cards p {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 8px 0 0;
+        }
+
+        .dashboard-charts h2 {
+            font-size: 18px;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: minmax(85px, 1fr) minmax(0, 2fr) auto;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+            .chart-row meter {
+                width: 100%;
+                height: 14px;
+            }
+
+                .chart-row meter::-webkit-meter-optimum-value {
+                    background: #2563eb;
+                }
+
+    </style>
+}

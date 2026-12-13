@@ -11,9 +11,13 @@
 
 @if (Model.Current is { } current)
 {
+    var limit = current.Payment.Plan.JobPostingLimit;
+    var used = Model.ActivePostings;
+    var available = Math.Max(0, limit - used);
+
     <h2>Current Subscription <span class="status status-positive">Active</span></h2>
 
-    @if (Model.DaysUntilExpiry is int days && Model.Scheduled == null)
+    @if (Model.DaysUntilExpiry is int days && days <= 7 && Model.Scheduled == null)
     {
         <p class="warning" role="alert">
             Your subscription expires in @days day(s).
@@ -24,17 +28,29 @@
     <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
         <table class="table">
             <tr><th>Plan</th><td>@current.Payment.Plan.Name</td></tr>
-            <tr><th>Start (UTC)</th><td>@current.StartAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
-            <tr><th>Expiry (UTC)</th><td>@current.EndAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
-            <tr><th>Active Job Limit</th><td>@current.Payment.Plan.JobPostingLimit</td></tr>
-            <tr><th>Used Slots</th><td>@Model.ActivePostings</td></tr>
-            <tr><th>Available Slots</th><td>@Math.Max(0, current.Payment.Plan.JobPostingLimit - Model.ActivePostings)</td></tr>
+            <tr><th>Start (MYT)</th><td>@current.StartAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+            <tr><th>Expiry (MYT)</th><td>@current.EndAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+            <tr><th>Remaining Period</th><td>@Model.DaysUntilExpiry day(s)</td></tr>
+            <tr><th>Active Job Limit</th><td>@limit</td></tr>
+            <tr>
+                <th>Used Slots</th>
+                <td>
+                    <progress aria-label="Job posting usage" value="@Math.Min(used, limit)" max="@limit"></progress>
+                    @used / @limit
+                </td>
+            </tr>
+            <tr><th>Available Slots</th><td>@available</td></tr>
         </table>
     </div>
 
-    @if (Model.ActivePostings > current.Payment.Plan.JobPostingLimit)
+    @if (used > limit)
     {
         <p class="warning">Your existing jobs exceed the new plan limit. Close jobs or wait for expiry before publishing more.</p>
+    }
+
+    else if (available == 0)
+    {
+        <p class="warning">Your posting limit is reached. Close a job or wait for expiry before publishing more.</p>
     }
 
     @if (Model.Scheduled == null)
@@ -49,7 +65,7 @@ else if (Model.Scheduled == null)
     {
         <p>
             Your previous subscription expired on
-            @expiredAt.ToString("dd MMM yyyy HH:mm") UTC.
+            @expiredAt.AddHours(8).ToString("dd MMM yyyy, hh:mm tt") (MYT).
         </p>
     }
     else
@@ -67,11 +83,11 @@ else if (Model.Scheduled == null)
     <div class="table-wrap" tabindex="0" role="region" aria-label="Data table">
         <table class="table">
             <tr><th>Plan</th><td>@scheduled.Payment.Plan.Name</td></tr>
-            <tr><th>Start (UTC)</th><td>@scheduled.StartAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
-            <tr><th>Expiry (UTC)</th><td>@scheduled.EndAtUtc.ToString("dd MMM yyyy HH:mm")</td></tr>
+            <tr><th>Start (MYT)</th><td>@scheduled.StartAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+            <tr><th>Expiry (MYT)</th><td>@scheduled.EndAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
             <tr><th>Active Job Limit</th><td>@scheduled.Payment.Plan.JobPostingLimit</td></tr>
         </table>
     </div>
 }
 
-<p class="text-muted">Stripe TEST mode: payments use test cards only.</p>
+

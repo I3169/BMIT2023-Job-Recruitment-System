@@ -105,21 +105,12 @@ public static class Extensions
             ? null
             : await db.Users.FindAsync(id);
 
-        // Keep the local test login separate from verified accounts.
-        var testLogin = false;
-#if DEBUG
-        testLogin = context.Principal?.HasClaim("JobPlsTestLogin", "true") == true &&
-            context.HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment() &&
-            context.HttpContext.Connection.RemoteIpAddress is { } remote &&
-            System.Net.IPAddress.IsLoopback(remote);
-#endif
-
         if (user == null ||
             user.IsBlocked ||
             user.Role == "User" ||
             context.Principal?.IsInRole(user.Role) != true ||
-            (!testLogin && (!user.EmailVerified || string.IsNullOrWhiteSpace(user.PasswordHash) ||
-                !SecurityHelper.HashMatches(user.PasswordHash, context.Principal?.FindFirstValue("PasswordVersion")))))
+            !user.EmailVerified || string.IsNullOrWhiteSpace(user.PasswordHash) ||
+            !SecurityHelper.HashMatches(user.PasswordHash, context.Principal?.FindFirstValue("PasswordVersion")))
         {
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync();

@@ -6,16 +6,15 @@ using Microsoft.EntityFrameworkCore;
 using Stripe;
 using Stripe.Checkout;
 using System.Data;
-using System.Net.Mail;
+using BMIT2023_As._Job_Recruitment_System.Services;
 using System.Security.Claims;
 using BMIT2023_As._Job_Recruitment_System;
-using Subscription = BMIT2023_As._Job_Recruitment_System.Models.Subscription;
 
 namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
 [Authorize(Roles = "Employer")]
 public class PaymentController(DB db, IConfiguration configuration,
-    ILogger<PaymentController> logger, Helper hp) : Controller
+    ILogger<PaymentController> logger, PaymentService payments) : Controller
 {
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -26,7 +25,7 @@ public class PaymentController(DB db, IConfiguration configuration,
             return BadRequest();
 
         if (TestKey() == null)
-            return StatusCode(500, "Stripe TEST key is not configured.");
+            return StatusCode(500, "Payment service is not configured.");
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(userId))
@@ -108,25 +107,32 @@ public class PaymentController(DB db, IConfiguration configuration,
 
         // The SQL reservation is committed. Stripe is contacted outside it.
         db.ChangeTracker.Clear();
-        return await ProcessCheckout(paymentId, resume: true);
+        return await ProcessCheckout(paymentId);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> ConfirmPayment(Guid id)
+    public async Task<IActionResult> ConfirmPayment(Guid id)
     {
-        return ProcessCheckout(id, resume: false);
+        var status = await OwnedPayments().Where(p => p.PaymentID == id)
+            .Select(p => p.Status).FirstOrDefaultAsync();
+        if (status == null)
+            return NotFound();
+
+        if (status == "Pending")
+            TempData["Info"] = await payments.VerifyAsync(id);
+        return RedirectToAction(nameof(Result), new { id });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> ResumeCheckout(Guid id)
     {
-        return ProcessCheckout(id, resume: true);
+        return ProcessCheckout(id);
     }
 
-    // Verify or resume the SAME payment; do not create a second payment record.
-    private async Task<IActionResult> ProcessCheckout(Guid id, bool resume)
+    // Resume the same checkout without creating another payment.
+    private async Task<IActionResult> ProcessCheckout(Guid id)
     {
         var payment = await OwnedPayments().FirstOrDefaultAsync(p => p.PaymentID == id);
         if (payment == null)
@@ -136,7 +142,7 @@ public class PaymentController(DB db, IConfiguration configuration,
 
         var secret = TestKey();
         if (secret == null)
-            return StatusCode(500, "Stripe TEST key is not configured.");
+            return StatusCode(500, "Payment service is not configured.");
 
         var service = new SessionService(new StripeClient(secret));
         try
@@ -144,12 +150,6 @@ public class PaymentController(DB db, IConfiguration configuration,
             string? sessionId = payment.StripeSessionID;
             if (string.IsNullOrWhiteSpace(sessionId))
             {
-                if (!resume)
-                {
-                    TempData["Info"] = "Use Resume Checkout to recover this payment.";
-                    return RedirectToAction(nameof(Result), new { id });
-                }
-
                 if (payment.Company.IsBlocked || payment.Company.Role != "Employer")
                     return Forbid();
 
@@ -202,7 +202,7 @@ public class PaymentController(DB db, IConfiguration configuration,
                     IdempotencyKey = payment.PaymentID.ToString("N")
                 });
 
-                if (string.IsNullOrWhiteSpace(created.Id) || !MatchesPayment(created, payment))
+                if (string.IsNullOrWhiteSpace(created.Id) || !PaymentService.MatchesPayment(created, payment))
                     return BadRequest("Checkout Session does not match this payment.");
 
                 // Atomic update: never overwrite an already linked Session ID.
@@ -227,25 +227,18 @@ public class PaymentController(DB db, IConfiguration configuration,
 
             // Retrieve the latest server-side state, even after an idempotent retry.
             var session = await service.GetAsync(sessionId);
-            if (!MatchesPayment(session, payment))
+            if (!PaymentService.MatchesPayment(session, payment))
             {
                 logger.LogWarning("Stripe checkout mismatch for {PaymentID}", id);
                 return BadRequest("Checkout Session does not match this payment.");
             }
 
-            if (session.PaymentStatus == "paid" && session.Status == "complete")
-                return await FulfillPaidSession(id, session);
-
-            if (session.Status == "expired" && session.PaymentStatus == "unpaid")
+            if ((session.PaymentStatus == "paid" && session.Status == "complete") ||
+                (session.Status == "expired" && session.PaymentStatus == "unpaid"))
             {
-                // Do not overwrite a payment that another request already processed.
-                await db.PaymentTransactions
-                    .Where(p => p.PaymentID == id && p.Status == "Pending")
-                    .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(p => p.Status, "Expired"));
-                TempData["Info"] = "This checkout expired. You may select a plan again.";
+                TempData["Info"] = await payments.ApplySessionAsync(id, session);
             }
-            else if (resume && session.Status == "open" &&
+            else if (session.Status == "open" &&
                      session.PaymentStatus == "unpaid" && !string.IsNullOrWhiteSpace(session.Url))
             {
                 if (payment.Company.IsBlocked || payment.Company.Role != "Employer")
@@ -271,87 +264,23 @@ public class PaymentController(DB db, IConfiguration configuration,
         return RedirectToAction(nameof(Result), new { id });
     }
 
-    // Match trusted Stripe data against the local payment, not the browser form.
-    private static bool MatchesPayment(Session session, PaymentTransaction payment)
+    // Add automatic AJAX verification for the result page.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CheckPayment(Guid id)
     {
-        return !session.Livemode &&
-               (payment.StripeSessionID == null || session.Id == payment.StripeSessionID) &&
-               session.Mode == "payment" &&
-               string.Equals(session.Currency, "myr", StringComparison.OrdinalIgnoreCase) &&
-               session.AmountTotal == payment.Amount * 100m &&
-               Guid.TryParse(session.ClientReferenceId, out var referenceId) &&
-               referenceId == payment.PaymentID &&
-               session.Metadata != null &&
-               session.Metadata.TryGetValue("PaymentID", out var metadataId) &&
-               metadataId == payment.PaymentID.ToString();
-    }
+        var query = OwnedPayments().Where(p => p.PaymentID == id);
+        var status = await query.Select(p => p.Status).FirstOrDefaultAsync();
+        if (status == null)
+            return NotFound();
 
-    private async Task<IActionResult> FulfillPaidSession(Guid id, Session session)
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        await using (var transaction = await db.Database.BeginTransactionAsync(
-            IsolationLevel.Serializable))
+        var message = "Payment status updated.";
+        if (status == "Pending")
         {
-            var payment = await db.PaymentTransactions
-                .Include(p => p.Plan)
-                .Include(p => p.Subscription)
-                .FirstOrDefaultAsync(p => p.PaymentID == id && p.CompanyID == userId);
-
-            if (payment == null)
-                return NotFound();
-            if (string.IsNullOrWhiteSpace(payment.StripeSessionID) ||
-                !MatchesPayment(session, payment) || session.PaymentStatus != "paid" ||
-                session.Status != "complete")
-                return BadRequest("Checkout Session does not match this payment.");
-
-            // Repeated verification cannot grant another subscription.
-            if (payment.Status == "Paid")
-                return RedirectToAction(nameof(Result), new { id });
-            if (payment.Subscription != null || payment.FulfilledAtUtc.HasValue)
-                return BadRequest("This payment requires Admin review.");
-
-            var now = DateTime.UtcNow;
-            var terms = await db.Subscriptions.AsNoTracking()
-                .Where(s => s.Payment.CompanyID == payment.CompanyID && s.EndAtUtc > now)
-                .ToListAsync();
-
-            string? issue = null;
-            if (payment.PlanID is not ("Normal" or "Premium") ||
-                payment.Plan.DurationMonths != 1 || payment.Plan.JobPostingLimit <= 0)
-                issue = "Purchased plan is unavailable.";
-            else if (terms.Count > 1 || terms.Any(s => s.StartAtUtc > now))
-                issue = "A scheduled subscription already exists or terms are inconsistent.";
-            else
-            {
-                // An active term can be renewed once. If it expired, start now.
-                var current = terms.FirstOrDefault();
-                var start = current?.EndAtUtc ?? now;
-
-                db.Subscriptions.Add(new Subscription
-                {
-                    Id = "SUB-" + payment.PaymentID.ToString("N"),
-                    PaymentID = payment.PaymentID,
-                    StartAtUtc = start,
-                    EndAtUtc = start.AddMonths(payment.Plan.DurationMonths)
-                });
-                payment.FulfilledAtUtc = now;
-            }
-
-            // A verified payment is Paid even when entitlement requires review.
-            payment.Status = "Paid";
-            payment.PaidAtUtc ??= now;
-            payment.StripePaymentIntentID = session.PaymentIntentId;
-
-            if (issue != null)
-                logger.LogError("Paid transaction {PaymentID} requires review: {Issue}", id, issue);
-
-            await db.SaveChangesAsync();
-            await transaction.CommitAsync();
+            message = await payments.VerifyAsync(id);
+            status = await query.Select(p => p.Status).FirstOrDefaultAsync();
         }
-
-        // SMTP is outside the SQL transaction; failure cannot reverse payment.
-        await TrySendReceiptEmailAsync(id);
-        return RedirectToAction(nameof(Result), new { id });
+        return Json(new { status, message });
     }
 
     [HttpGet]
@@ -385,14 +314,7 @@ public class PaymentController(DB db, IConfiguration configuration,
         if (payment == null)
             return NotFound();
 
-        if (string.IsNullOrWhiteSpace(payment.StripeSessionID))
-            TempData["Info"] = "Local sample receipts are not emailed.";
-        else if (payment.ReceiptEmailSentAtUtc.HasValue)
-            TempData["Info"] = "The receipt email has already been sent.";
-        else
-            TempData["Info"] = await TrySendReceiptEmailAsync(id)
-                ? "Receipt email sent."
-                : "Email could not be sent. Your receipt is still available here.";
+        TempData["Info"] = await payments.SendReceiptAsync(id);
 
         return RedirectToAction(nameof(Receipt), new { id });
     }
@@ -414,53 +336,4 @@ public class PaymentController(DB db, IConfiguration configuration,
         return key != null && key.StartsWith("sk_test_", StringComparison.Ordinal) ? key : null;
     }
 
-    private async Task<bool> TrySendReceiptEmailAsync(Guid id)
-    {
-        try
-        {
-            var payment = await db.PaymentTransactions
-                .Include(p => p.Company)
-                .Include(p => p.Plan)
-                .Include(p => p.Subscription)
-                .FirstOrDefaultAsync(p => p.PaymentID == id && p.Status == "Paid");
-            if (payment == null)
-                return false;
-            if (payment.ReceiptEmailSentAtUtc.HasValue)
-                return true;
-
-            var company = payment.Company;
-            if (string.IsNullOrWhiteSpace(payment.StripeSessionID) ||
-                string.IsNullOrWhiteSpace(company.Email) ||
-                company.Email.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            var result = payment.Subscription is { } term
-                ? $"Subscription period (UTC): {term.StartAtUtc:dd MMM yyyy HH:mm} – {term.EndAtUtc:dd MMM yyyy HH:mm}"
-                : "Payment received; contact Admin about activation or refund.";
-
-            using var mail = new MailMessage();
-            mail.To.Add(new MailAddress(company.Email, company.CompanyName));
-            mail.Subject = "[TEST] Subscription payment receipt";
-            mail.Body = $"""
-                TEST PAYMENT RECEIPT
-                Receipt: {payment.PaymentID}
-                Company: {payment.Company.CompanyName}
-                Product: {payment.Plan.Name} ({payment.PlanID})
-                Payment verified (UTC): {payment.PaidAtUtc:dd MMM yyyy HH:mm}
-                Amount: RM {payment.Amount:N2}
-                {result}
-                This is a Stripe TEST payment. No real money was charged.
-                """;
-
-            await hp.SendEmailAsync(mail);
-            payment.ReceiptEmailSentAtUtc = DateTime.UtcNow;
-            await db.SaveChangesAsync();
-            return true;
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Receipt email failed for {PaymentID}", id);
-            return false;
-        }
-    }
 }

@@ -1,0 +1,49 @@
+﻿@using X.PagedList
+@model IPagedList<Subscription>
+
+@{
+    ViewBag.Title = "Manage Subscriptions";
+    string search = ViewBag.Search;
+    string plan = ViewBag.Plan;
+    string status = ViewBag.Status;
+    string sort = ViewBag.Sort;
+}
+
+<form asp-action="Subscriptions" method="get" data-ajax="true" data-ajax-update="#billing-results"
+      data-ajax-loading="#billing-loader" class="search-form card">
+    <div class="field">
+        <label for="search">Company or reference</label>
+        <input id="search" name="search" type="search" value="@search" />
+    </div>
+    <div class="field">
+        <label for="plan">Plan</label>
+        <select id="plan" name="plan">
+            <option value="all" selected="@(plan == "all")">All</option>
+            <option value="Normal" selected="@(plan == "Normal")">Normal</option>
+            <option value="Premium" selected="@(plan == "Premium")">Premium</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="all" selected="@(status == "all")">All</option>
+            <option value="active" selected="@(status == "active")">Active</option>
+            <option value="scheduled" selected="@(status == "scheduled")">Scheduled</option>
+            <option value="expired" selected="@(status == "expired")">Expired</option>
+            <option value="unavailable" selected="@(status == "unavailable")">Unavailable</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+            <option value="newest" selected="@(sort == "newest")">Newest first</option>
+            <option value="oldest" selected="@(sort == "oldest")">Oldest first</option>
+        </select>
+    </div>
+    <button type="submit">Apply</button>
+    <a class="btn-secondary" asp-action="Subscriptions">Clear</a>
+    <img src="~/images/loader.gif" id="billing-loader" alt="Loading" style="display:none" />
+</form>
+<div id="billing-results" aria-live="polite">
+    <partial name="_SubscriptionList" model="Model" />
+</div>

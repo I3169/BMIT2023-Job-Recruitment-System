@@ -1,0 +1,49 @@
+﻿@using X.PagedList
+@model IPagedList<PaymentTransaction>
+
+@{
+    ViewBag.Title = "Manage Payments";
+    string search = ViewBag.Search;
+    string plan = ViewBag.Plan;
+    string status = ViewBag.Status;
+    string sort = ViewBag.Sort;
+}
+
+<form asp-action="Payments" method="get" data-ajax="true" data-ajax-update="#billing-results"
+      data-ajax-loading="#billing-loader" class="search-form card">
+    <div class="field">
+        <label for="search">Company or reference</label>
+        <input id="search" name="search" type="search" value="@search" />
+    </div>
+    <div class="field">
+        <label for="plan">Plan</label>
+        <select id="plan" name="plan">
+            <option value="all" selected="@(plan == "all")">All</option>
+            <option value="Normal" selected="@(plan == "Normal")">Normal</option>
+            <option value="Premium" selected="@(plan == "Premium")">Premium</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="all" selected="@(status == "all")">All</option>
+            <option value="pending" selected="@(status == "pending")">Pending</option>
+            <option value="paid" selected="@(status == "paid")">Paid</option>
+            <option value="expired" selected="@(status == "expired")">Expired</option>
+            <option value="review" selected="@(status == "review")">Review required</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+            <option value="newest" selected="@(sort == "newest")">Newest first</option>
+            <option value="oldest" selected="@(sort == "oldest")">Oldest first</option>
+        </select>
+    </div>
+    <button type="submit">Apply</button>
+    <a class="btn-secondary" asp-action="Payments">Clear</a>
+    <img src="~/images/loader.gif" id="billing-loader" alt="Loading" style="display:none" />
+</form>
+<div id="billing-results" aria-live="polite">
+    <partial name="_PaymentList" model="Model" />
+</div>

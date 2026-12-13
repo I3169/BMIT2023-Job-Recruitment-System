@@ -91,10 +91,10 @@ p {
 .navbar .container {
     display: flex;
     align-items: center;
-    gap: 22px;
+    max-width: none;
+    gap: 32px;
     min-height: 66px;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding: 10px 32px;
 }
 
 .navbar a {
@@ -113,20 +113,13 @@ p {
     color: #60A5FA;
 }
 
-.nav-menu {
+.nav-links {
     display: flex;
     flex: 1;
     min-width: 0;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.nav-links {
-    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 3px;
+    gap: 6px;
 }
 
     .nav-links a {
@@ -140,6 +133,44 @@ p {
             background: #1E293B;
         }
 
+/* Navigation dropdowns */
+.nav-group {
+    position: relative;
+}
+
+    .nav-group summary {
+        color: #CBD5E1;
+        padding: 9px 10px;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+        .nav-group summary:hover,
+        .nav-group summary.active,
+        .nav-group[open] summary {
+            color: #fff;
+            background: #1E293B;
+        }
+
+.nav-sub {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    min-width: 190px;
+    padding: 4px;
+    background: #0F172A;
+    border: 1px solid #475569;
+    border-radius: 6px;
+}
+
+    .nav-sub a {
+        display: block;
+        white-space: nowrap;
+    }
+
 .navbar :focus-visible {
     outline-color: #93C5FD;
 }
@@ -147,8 +178,9 @@ p {
 .account {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 16px;
     flex: 0 0 auto;
+    margin-left: auto;
 }
 
     .account form, .inline-form {
@@ -180,6 +212,26 @@ p {
     .navbar .sign-button:hover {
         background: #1E293B;
     }
+
+/* Bell stays separate from navigation button backgrounds. */
+.navbar .notification-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 0;
+    background: transparent;
+    margin-right: 6px;
+}
+
+.notification {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    background: transparent;
+}
+
+.navbar .notification-link:hover {
+    opacity: 0.8;
+}
 
 .unread {
     display: inline-block;
@@ -600,9 +652,9 @@ main.page {
         gap: 8px 16px;
     }
 
-    .nav-menu {
+    .nav-links {
+        order: 1;
         flex: 1 0 100%;
-        flex-wrap: wrap;
     }
 
     .form {
@@ -624,14 +676,46 @@ main.page {
         font-size: 26px;
     }
 
-    .nav-menu, .footer-top {
+    .footer-top {
         flex-direction: column;
         align-items: flex-start;
     }
 
-    .nav-links a {
-        padding: 8px;
-        font-size: 13px;
+    .navbar .container {
+        padding-left: 16px;
+        padding-right: 16px;
+        gap: 8px 12px;
+    }
+
+    .account {
+        gap: 10px;
+    }
+
+    .username {
+        max-width: 100px;
+    }
+
+    .navbar .notification-link {
+        margin-right: 0;
+    }
+
+    .nav-links {
+        width: 100%;
+        align-items: flex-start;
+    }
+
+        .nav-links a, .nav-group summary {
+            padding: 8px;
+            font-size: 13px;
+        }
+
+    .nav-group[open] {
+        flex-basis: 100%;
+    }
+
+    .nav-sub {
+        position: static;
+        min-width: 0;
     }
 
     .form {

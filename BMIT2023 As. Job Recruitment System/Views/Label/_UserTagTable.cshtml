@@ -1,0 +1,78 @@
+﻿@using X.PagedList.Mvc.Core
+@model TagUsage
+@{
+	string[] fields = ["Id", "Name"];
+}
+<form data-ajax="true" data-ajax-update="#target">
+	<input type="hidden" name="type" value="@ViewBag.Type" />
+	<input type="hidden" name="id" value="@Model.Id" />
+
+	<input type="search" name="name" value="@ViewBag.Name" autofocus data-trim />
+
+	<button>Search</button>
+	<button type="submit" form="deletion-form">Remove</button>
+</form>
+<br />
+
+@* Use a normal POST because the action redirects. *@
+<form id="deletion-form" asp-controller="Label" asp-action="TagRemove" method="post">
+	<table>
+		<tr>
+			<th></th>
+			@foreach (var f in fields)
+			{
+				string d = "asc";
+				string c = "";
+
+				if (f == ViewBag.Sort)
+				{
+					d = ViewBag.Dir == "des" ? "asc" : "des";
+					c = ViewBag.Dir;
+				}
+
+				<th>
+					<a data-ajax="true"
+					   data-ajax-update="#target"
+					   data-ajax-loading="#loader"
+					   href="@Url.Action("TagDetails", new { id = Model.Id, name = ViewBag.Name, sort = f, dir = d, type = ViewBag.Type })" class="@c">@f</a>
+				</th>
+			}
+		</tr>
+
+		@foreach (var user in Model.TagUsers)
+		{
+			<tr>
+				<td><input type="checkbox" name="selectedIds" value="@user.Id" /></td>
+				<td>@user.Id</td>
+				<td>@user.Name</td>
+			</tr>
+		}
+		@if (Model.TagUsers.Count() == 0)
+		{
+			<tr><td colspan="3">No record found.</td></tr>
+		}
+	</table>
+	<input type="hidden" name="id" value="@Model.Id">
+	<input type="hidden" name="type" value="@ViewBag.Type">
+</form>
+
+@{
+	var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+	options.LinkToFirstPageFormat = "First";
+	options.LinkToLastPageFormat = "Last";
+	options.LinkToPreviousPageFormat = "Previous";
+	options.LinkToNextPageFormat = "Next";
+
+	var ajaxOptions = new AjaxOptions
+	{
+		HttpMethod = "get",
+		UpdateTargetId = "target",
+		LoadingElementId = "#loader",
+	};
+}
+
+@Html.PagedListPager(
+	Model.TagUsers,
+	p => Url.Action("TagDetails", new { id = Model.Id, name = ViewBag.Name, sort = ViewBag.Sort, dir = ViewBag.Dir, type = ViewBag.Type, page = p }),
+	PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+)

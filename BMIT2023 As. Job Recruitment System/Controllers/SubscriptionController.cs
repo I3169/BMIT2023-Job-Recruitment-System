@@ -125,9 +125,8 @@ public class SubscriptionController(DB db) : Controller
         {
             var remaining = current.EndAtUtc - now;
 
-            if (remaining.TotalDays <= 7)
-                vm.DaysUntilExpiry =
-                    (int)Math.Ceiling(remaining.TotalDays);
+            // Add remaining days for the whole subscription term.
+            vm.DaysUntilExpiry = (int)Math.Ceiling(remaining.TotalDays);
         }
         else
         {

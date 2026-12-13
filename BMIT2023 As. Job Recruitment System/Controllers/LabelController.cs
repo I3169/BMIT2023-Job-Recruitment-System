@@ -15,10 +15,6 @@ namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 public class LabelController(DB db) : Controller
 {
     // Tag Management
-    public IActionResult navi()
-    {
-        return View();
-    }
 
     [Route("Label/TagManagement")]
     public IActionResult TagManagement(string? name, string? sort, string? dir, int page = 1)
@@ -32,7 +28,8 @@ public class LabelController(DB db) : Controller
         {
             Id = t.Id,
             Name = t.Name,
-            AppearanceCount = t.Job.Count()
+            AppearanceCount = t.Job.Count(),
+            JobSeekerAppearanceCount = t.JobSeeker.Count()
         });
 
         // Sorting
@@ -45,6 +42,7 @@ public class LabelController(DB db) : Controller
             "Id" => t => t.Id,
             "Name" => t => t.Name,
             "Appearance in job" => t => t.AppearanceCount,
+            "Appearance in job seeker" => t => t.JobSeekerAppearanceCount,
             _ => t => t.Id,
         };
 
@@ -63,7 +61,7 @@ public class LabelController(DB db) : Controller
         return View(paged);
     }
 
-    public IActionResult TagDetails(string Id, string? name, string? sort, string? dir, int page = 1)
+    public IActionResult TagDetails(string Id, string? name, string? sort, string? dir, int page = 1, string type = "job")
     {
         // Searching
         name = name?.Trim() ?? "";
@@ -72,26 +70,45 @@ public class LabelController(DB db) : Controller
             .Where(t => t.Id == Id)
             .FirstOrDefault();
 
+        // Keep the tag details request valid for both lists.
         if (tag == null) return NotFound();
+        if (type is not ("job" or "jobseeker")) return BadRequest();
 
-        var jobs = db.Jobs
-            .Include(j => j.Company)
-            .Where(j => j.Tag.Any(t => t.Id == Id) && j.Title.Contains(name));
+        IQueryable<TagUser> result;
+        if (type == "job")
+        {
+            result = db.Jobs
+                .Where(j => j.Tag.Any(t => t.Id == Id) && j.Title.Contains(name))
+                .Select(j => new TagUser
+                {
+                    Id = j.Id,
+                    Name = j.Title
+                });
+        }
+        else
+        {
+            result = db.JobSeekers
+                .Where(js => js.Tag.Any(t => t.Id == Id) && (js.FirstName + " " + js.LastName).Contains(name))
+                .Select(js => new TagUser
+                {
+                    Id = js.Id,
+                    Name = js.FirstName + " " + js.LastName
+                });
+        }
 
         // Sorting
         ViewBag.Sort = sort;
         ViewBag.Dir = dir;
         ViewBag.Name = name;
         ViewBag.Id = Id;
-        Func<Job, object> fn = sort switch
+        ViewBag.Type = type;
+        Func<TagUser, object> fn = sort switch
         {
-            "Id" => j => j.Id,
-            "Name" => j => j.Title,
-            "Description" => j => j.Description ?? "",
-            "Company" => j => j.Company.CompanyName,
-            _ => j => j.Id,
+            "Id" => u => u.Id,
+            "Name" => u => u.Name,
+            _ => u => u.Id,
         };
-        var sorted = dir == "des" ? jobs.OrderByDescending(fn) : jobs.OrderBy(fn);
+        var sorted = dir == "des" ? result.OrderByDescending(fn).ToList() : result.OrderBy(fn).ToList();
 
         //Pagination
         page = Math.Max(1, page);
@@ -104,12 +121,12 @@ public class LabelController(DB db) : Controller
             Name = tag.Name,
             Description = tag.Description,
 
-            Jobs = paged
+            TagUsers = paged
         };
 
         if (Request.IsAjax())
         {
-            return PartialView("_JobTagTable", tagDetails);
+            return PartialView("_UserTagTable", tagDetails);
         }
 
         return View(tagDetails);
@@ -120,8 +137,6 @@ public class LabelController(DB db) : Controller
     {
         var t = db.Tags.Find(Id);
 
-        // if (t != null) t.Name = name;
-        // Validate the name and save the description.
         if (t != null && !string.IsNullOrWhiteSpace(name))
         {
             t.Name = name.Trim();
@@ -133,26 +148,50 @@ public class LabelController(DB db) : Controller
     }
 
     [HttpPost]
-    public IActionResult JobTagRemove(List<string> selectedIds, string Id)
+    public IActionResult TagRemove(List<string> selectedIds, string Id, string type)
     {
-        var selectedJobs = db.Jobs
-            .Include(j => j.Tag)
-            .Where(j => selectedIds.Contains(j.Id))
-            .ToList();
-
-        foreach (var job in selectedJobs)
+        // Reject invalid association types.
+        if (type is not ("job" or "jobseeker")) return BadRequest();
+        if (!db.Tags.Any(t => t.Id == Id)) return NotFound();
+        if (type == "job")
         {
-            var selectedTag = job.Tag
-            .FirstOrDefault(t => t.Id == Id);
+            var selectedJobs = db.Jobs
+                .Include(j => j.Tag)
+                .Where(j => selectedIds.Contains(j.Id))
+                .ToList();
 
-            if (selectedTag != null)
+            foreach (var job in selectedJobs)
             {
-                job.Tag.Remove(selectedTag);
+                var selectedTag = job.Tag
+                .FirstOrDefault(t => t.Id == Id);
+
+                if (selectedTag != null)
+                {
+                    job.Tag.Remove(selectedTag);
+                }
+            }
+        }
+        else
+        {
+            var selectedJobSeekers = db.JobSeekers
+                .Include(js => js.Tag)
+                .Where(js => selectedIds.Contains(js.Id))
+                .ToList();
+
+            foreach (var seeker in selectedJobSeekers)
+            {
+                var selectedTag = seeker.Tag
+                .FirstOrDefault(t => t.Id == Id);
+
+                if (selectedTag != null)
+                {
+                    seeker.Tag.Remove(selectedTag);
+                }
             }
         }
         db.SaveChanges();
 
-        return RedirectToAction("TagDetails", "Label", new { Id = Id });
+        return RedirectToAction("TagDetails", "Label", new { Id = Id, type = type });
     }
 
     [HttpPost]
@@ -168,7 +207,8 @@ public class LabelController(DB db) : Controller
             .Where(t => selectedIds.Contains(t.Id))
             .Select(t => t.Name)
             .ToList();
-        TempData["undeletedTags"] = string.Join(", ", undeletedTags);
+        TempData["Info"] = !(undeletedTags.Count() == 0) ? "These tag(s) are not deleted as they are still used by some jobs or jobseeker: " +
+            string.Join(", ", undeletedTags) : "Tag(s) deleted.";
 
         string referer = Request.Headers["Referer"].ToString();
         // if (!string.IsNullOrEmpty(referer))
@@ -185,7 +225,7 @@ public class LabelController(DB db) : Controller
     public IActionResult TagAdd() => View();
 
     [HttpPost]
-    public IActionResult TagAdd(string name)
+    public IActionResult TagAdd(string name, string desc)
     {
         name = name?.Trim() ?? "";
 
@@ -194,9 +234,9 @@ public class LabelController(DB db) : Controller
             db.Tags.Add(new()
             {
                 // Generate the required string key.
-                Id = Guid.NewGuid().ToString(),
+                Id = "T" + Guid.NewGuid().ToString(),
                 Name = name,
-                Description = ""
+                Description = desc ?? "",
             });
             db.SaveChanges();
         }
@@ -216,7 +256,8 @@ public class LabelController(DB db) : Controller
             Id = i.Id,
             Name = i.Name,
             Description = i.Description,
-            AppearanceCount = i.Company.Count()
+            AppearanceCount = i.Company.Count(),
+            CategoryAppearanceCount = i.Category.Count()
         });
 
         // Sorting
@@ -229,6 +270,7 @@ public class LabelController(DB db) : Controller
             "Id" => t => t.Id,
             "Name" => t => t.Name,
             "Appearance in company" => t => t.AppearanceCount,
+            "Appearance in category" => t => t.CategoryAppearanceCount,
             _ => t => t.Id,
         };
 
@@ -319,7 +361,7 @@ public class LabelController(DB db) : Controller
     {
         var selectedCompanies = db.Companies
             .Include(c => c.Industry)
-            .Where(c => selectedIds.Contains(c.Id))
+            .Where(c => selectedIds.Contains(c.Id) && c.IndustryId == Id)
             .ToList();
 
         foreach (var company in selectedCompanies) company.Industry = null;
@@ -341,7 +383,8 @@ public class LabelController(DB db) : Controller
             .Where(i => selectedIds.Contains(i.Id))
             .Select(i => i.Name)
             .ToList();
-        TempData["undeletedIndustries"] = string.Join(", ", undeletedIndustries);
+        TempData["Info"] = !(undeletedIndustries.Count() == 0) ? "These industry(ies) are not deleted as they are still used by some companies or categories: " +
+            string.Join(", ", undeletedIndustries) : "Industry(ies) deleted.";
 
         return RedirectToAction("IndustryManagement", "Label");
     }
@@ -361,7 +404,7 @@ public class LabelController(DB db) : Controller
             db.Industries.Add(new()
             {
                 // Generate the required string key.
-                Id = Guid.NewGuid().ToString(),
+                Id = "IND" + Guid.NewGuid().ToString(),
                 Name = name,
                 Description = desc
             });

@@ -1,0 +1,40 @@
+﻿@model PaymentTransaction
+@{
+    ViewBag.Title = "Payment Details";
+    bool review = Model.Status == "Paid" && Model.FulfilledAtUtc == null ||
+        Model.Status == "Pending" && Model.StripeSessionID == null &&
+        Model.CreatedAtUtc <= DateTime.UtcNow.AddHours(-20);
+}
+<section class="card billing-panel">
+    <table class="table">
+        <tr><th>Reference</th><td>@Model.PaymentID</td></tr>
+        <tr><th>Company</th><td>@Model.Company.CompanyName</td></tr>
+        <tr><th>Plan</th><td>@Model.Plan.Name</td></tr>
+        <tr><th>Amount</th><td>RM @Model.Amount.ToString("N2")</td></tr>
+        <tr><th>Status</th><td>@(review ? "Review required" : Model.Status)</td></tr>
+        <tr><th>Created (MYT)</th><td>@Model.CreatedAtUtc.AddHours(8).ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+        <tr><th>Paid (MYT)</th><td>@(Model.PaidAtUtc?.AddHours(8).ToString("dd MMM yyyy, hh:mm tt") ?? "—")</td></tr>
+        <tr><th>Receipt email</th><td>@(Model.ReceiptEmailSentAtUtc.HasValue ? "Sent" : "Not recorded as sent")</td></tr>
+        <tr><th>Stripe session</th><td style="overflow-wrap:anywhere">@(Model.StripeSessionID ?? "Not linked")</td></tr>
+    </table>
+    @if (Model.Subscription is { } term)
+    {
+        <p><a asp-controller="AdminBilling" asp-action="SubscriptionDetail" asp-route-id="@term.Id">View subscription</a></p>
+    }
+    @if (Model.Status == "Paid")
+    {
+        <p><a asp-action="Receipt" asp-route-id="@Model.PaymentID">View receipt</a></p>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.StripeSessionID) && (Model.Status == "Pending" || review))
+    {
+        <form asp-action="Recheck" method="post" asp-antiforgery="true">
+            <input type="hidden" name="id" value="@Model.PaymentID" />
+            <button type="submit">Recheck with Stripe</button>
+        </form>
+    }
+    else if (review)
+    {
+        <p>No linked session. Review the original transaction in Stripe before allowing another purchase.</p>
+    }
+    <p><a asp-action="Payments">Back to payments</a></p>
+</section>
