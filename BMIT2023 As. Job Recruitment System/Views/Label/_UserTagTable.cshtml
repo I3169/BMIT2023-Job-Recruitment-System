@@ -34,7 +34,7 @@
 					<a data-ajax="true"
 					   data-ajax-update="#target"
 					   data-ajax-loading="#loader"
-					   href="@Url.Action("TagDetails", new { id = Model.Id, name = ViewBag.Name, sort = f, dir = d, type = ViewBag.Type })" class="@c">@f</a>
+					   href="?id=@ViewBag.Id&name=@ViewBag.Name&sort=@f&dir=@d&type=@ViewBag.Type" class="@c">@f</a>
 				</th>
 			}
 		</tr>
@@ -73,6 +73,6 @@
 
 @Html.PagedListPager(
 	Model.TagUsers,
-	p => Url.Action("TagDetails", new { id = Model.Id, name = ViewBag.Name, sort = ViewBag.Sort, dir = ViewBag.Dir, type = ViewBag.Type, page = p }),
+	p => $"?id={ViewBag.Id}&name={ViewBag.Name}&sort={ViewBag.Sort}&dir={ViewBag.Dir}&page={p}&type={ViewBag.Type}",
 	PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
 )

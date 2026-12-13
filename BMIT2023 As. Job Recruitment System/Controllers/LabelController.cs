@@ -14,6 +14,23 @@ namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 
 public class LabelController(DB db) : Controller
 {
+    // Manually generate next ID, ignoring existing GUID-based IDs.
+    private string NextId(List<string> ids, string prefix, string format)
+    {
+        int max = 0;
+
+        foreach (var id in ids)
+        {
+            if (id.StartsWith(prefix) &&
+                int.TryParse(id[prefix.Length..], out int n))
+            {
+                max = Math.Max(max, n);
+            }
+        }
+
+        return prefix + (max + 1).ToString(format);
+    }
+
     // Tag Management
 
     [Route("Label/TagManagement")]
@@ -70,7 +87,6 @@ public class LabelController(DB db) : Controller
             .Where(t => t.Id == Id)
             .FirstOrDefault();
 
-        // Keep the tag details request valid for both lists.
         if (tag == null) return NotFound();
         if (type is not ("job" or "jobseeker")) return BadRequest();
 
@@ -137,22 +153,28 @@ public class LabelController(DB db) : Controller
     {
         var t = db.Tags.Find(Id);
 
-        if (t != null && !string.IsNullOrWhiteSpace(name))
+        if (t == null) return NotFound();
+
+        if (!string.IsNullOrWhiteSpace(name))
         {
             t.Name = name.Trim();
             t.Description = description ?? "";
-        }
-        db.SaveChanges();
 
-        return RedirectToAction("TagDetails", "Label", new { Id = Id });
+            db.SaveChanges();
+
+            TempData["Info"] = "Tag updated.";
+            return RedirectToAction(nameof(TagManagement));
+        }
+
+        TempData["Info"] = "Tag name is required.";
+        return RedirectToAction(nameof(TagDetails), new { Id });
     }
 
     [HttpPost]
     public IActionResult TagRemove(List<string> selectedIds, string Id, string type)
     {
-        // Reject invalid association types.
         if (type is not ("job" or "jobseeker")) return BadRequest();
-        if (!db.Tags.Any(t => t.Id == Id)) return NotFound();
+
         if (type == "job")
         {
             var selectedJobs = db.Jobs
@@ -208,7 +230,7 @@ public class LabelController(DB db) : Controller
             .Select(t => t.Name)
             .ToList();
         TempData["Info"] = !(undeletedTags.Count() == 0) ? "These tag(s) are not deleted as they are still used by some jobs or jobseeker: " +
-            string.Join(", ", undeletedTags) : "Tag(s) deleted.";
+            string.Join(", ", undeletedTags) : "Tag(s) deleated";
 
         string referer = Request.Headers["Referer"].ToString();
         // if (!string.IsNullOrEmpty(referer))
@@ -225,7 +247,7 @@ public class LabelController(DB db) : Controller
     public IActionResult TagAdd() => View();
 
     [HttpPost]
-    public IActionResult TagAdd(string name, string desc)
+    public IActionResult TagAdd(string name, string? desc)
     {
         name = name?.Trim() ?? "";
 
@@ -234,7 +256,7 @@ public class LabelController(DB db) : Controller
             db.Tags.Add(new()
             {
                 // Generate the required string key.
-                Id = "T" + Guid.NewGuid().ToString(),
+                Id = NextId(db.Tags.Select(t => t.Id).ToList(), "T", "000"),
                 Name = name,
                 Description = desc ?? "",
             });
@@ -269,6 +291,7 @@ public class LabelController(DB db) : Controller
         {
             "Id" => t => t.Id,
             "Name" => t => t.Name,
+            "Description" => t => t.Description,
             "Appearance in company" => t => t.AppearanceCount,
             "Appearance in category" => t => t.CategoryAppearanceCount,
             _ => t => t.Id,
@@ -341,7 +364,7 @@ public class LabelController(DB db) : Controller
     }
 
     [HttpPost]
-    public IActionResult IndustryUpdate(string Id, string name, string description)
+    public IActionResult IndustryUpdate(string Id, string name, string? description)
     {
         var i = db.Industries.Find(Id);
 
@@ -349,7 +372,7 @@ public class LabelController(DB db) : Controller
         if (i != null && !string.IsNullOrWhiteSpace(name))
         {
             i.Name = name.Trim();
-            i.Description = description;
+            i.Description = description ?? "";
         }
         db.SaveChanges();
 
@@ -384,7 +407,7 @@ public class LabelController(DB db) : Controller
             .Select(i => i.Name)
             .ToList();
         TempData["Info"] = !(undeletedIndustries.Count() == 0) ? "These industry(ies) are not deleted as they are still used by some companies or categories: " +
-            string.Join(", ", undeletedIndustries) : "Industry(ies) deleted.";
+            string.Join(", ", undeletedIndustries) : "Industry(ies) deleated.";
 
         return RedirectToAction("IndustryManagement", "Label");
     }
@@ -404,25 +427,54 @@ public class LabelController(DB db) : Controller
             db.Industries.Add(new()
             {
                 // Generate the required string key.
-                Id = "IND" + Guid.NewGuid().ToString(),
+                Id = NextId(db.Industries.Select(i => i.Id).ToList(), "IND", "00"),
                 Name = name,
                 Description = desc
             });
             db.SaveChanges();
+
+            TempData["Info"] = "Industry added.";
+            return RedirectToAction(nameof(IndustryManagement));
         }
         return View();
     }
 
     // Category Management
-    public IActionResult CategoryManagement(string? name, int page = 1)
+    public IActionResult CategoryManagement(string? name, string? sort, string? dir, int page = 1)
     {
+        // Searching
         name = name?.Trim() ?? "";
+
+        var categories = db.Categories
+            .Include(c => c.Industry)
+            .Where(c => c.Name.Contains(name));
+
+        // Sorting
+        ViewBag.Sort = sort;
+        ViewBag.Dir = dir;
         ViewBag.Name = name;
-        var categories = db.Categories.Include(c => c.Industry)
-            .Where(c => c.Name.Contains(name))
-            .OrderBy(c => c.Industry.Name).ThenBy(c => c.Name);
-        var model = categories.ToPagedList(Math.Max(1, page), 10);
-        return View(model);
+
+        Func<Category, object> fn = sort switch
+        {
+            "Id" => c => c.Id,
+            "Name" => c => c.Name,
+            "Industry" => c => c.Industry.Name,
+            _ => c => c.Name,
+        };
+
+        var sorted = dir == "des" ? categories.OrderByDescending(fn) : categories.OrderBy(fn);
+
+        // Pagination
+        page = Math.Max(1, page);
+
+        var paged = sorted.ToPagedList(page, 10);
+
+        if (Request.IsAjax())
+        {
+            return PartialView("_CategoryTable", paged);
+        }
+
+        return View(paged);
     }
 
     private void LoadIndustries() => ViewBag.IndustryList =
@@ -434,7 +486,6 @@ public class LabelController(DB db) : Controller
         LoadIndustries();
         return View("CategoryForm", new CategoryVM());
     }
-
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult CategoryAdd(CategoryVM vm)
     {
@@ -444,7 +495,7 @@ public class LabelController(DB db) : Controller
         {
             db.Categories.Add(new Category
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = NextId(db.Categories.Select(c => c.Id).ToList(), "CAT", "00"),
                 Name = vm.Name.Trim(),
                 IndustryId = vm.IndustryId
             });
@@ -455,8 +506,24 @@ public class LabelController(DB db) : Controller
         LoadIndustries();
         return View("CategoryForm", vm);
     }
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult CategoryDeleteSelected(List<string> selectedIds)
+    {
+        int count = db.Categories
+            .Where(c => selectedIds.Contains(c.Id) && !c.Job.Any())
+            .ExecuteDelete();
 
-    [HttpGet]
+        var undeletedategories = db.Categories
+            .Where(c => selectedIds.Contains(c.Id))
+            .Select(c => c.Name)
+            .ToList();
+
+        TempData["Info"] = !(undeletedategories.Count() == 0) ? "These category(ies) are not deleted as they are still used by some jobs: " +
+            string.Join(", ", undeletedategories) : "Category(ies) deleated";
+
+        return RedirectToAction("CategoryManagement", "Label");
+    }
+
     public IActionResult CategoryEdit(string id)
     {
         var category = db.Categories.Find(id);
@@ -466,7 +533,7 @@ public class LabelController(DB db) : Controller
         { Id = category.Id, Name = category.Name, IndustryId = category.IndustryId });
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost]
     public IActionResult CategoryEdit(string id, CategoryVM vm)
     {
         var category = db.Categories.Find(id);
@@ -487,14 +554,13 @@ public class LabelController(DB db) : Controller
         return View("CategoryForm", vm);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost]
     public IActionResult CategoryDelete(string id)
     {
         var count = db.Categories.Where(c => c.Id == id && !c.Job.Any()).ExecuteDelete();
         TempData["Info"] = count == 0 ? "Category not found or still used by jobs." : "Category deleted.";
         return RedirectToAction(nameof(CategoryManagement));
     }
-
     private void ValidateCategory(CategoryVM vm)
     {
         if (!db.Industries.Any(i => i.Id == vm.IndustryId))

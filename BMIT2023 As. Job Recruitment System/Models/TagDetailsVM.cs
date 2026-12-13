@@ -12,13 +12,13 @@ public class TagRecords
 }
 public class TagUser
 {
-    public string Id { get; set; }
-    public string Name { get; set; }
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
 }
 
 public class TagUsage : TagRecords
 {
-    public IPagedList<TagUser>? TagUsers { get; set; }
+    public required IPagedList<TagUser> TagUsers { get; set; }
 }
 
 public class IndustryRecords
