@@ -13,7 +13,7 @@ namespace BMIT2023_As._Job_Recruitment_System.Controllers;
 // Module 8: Applicant Dashboard (Employer)
 // Restrict applicant management to employers.
 [Authorize(Roles = "Employer")]
-public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Controller
+public class ApplicantDashboardController(DB db, IWebHostEnvironment en, Helper hp) : Controller
 {
     static readonly string[] Statuses = ["Pending", "Shortlisted", "Hired", "Rejected"];
 
@@ -37,7 +37,6 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
             Name = a.JobSeeker.FirstName == null && a.JobSeeker.LastName == null
                 ? a.JobSeeker.Username : (a.JobSeeker.FirstName ?? "") + " " + (a.JobSeeker.LastName ?? ""),
             Email = a.JobSeeker.Email,
-            Phone = a.JobSeeker.Phone,
             // Education = a.JobSeeker.Education.OrderByDescending(e => e.StartDate).Select(e => e.Qualification).FirstOrDefault(),
             // YearOfExperience = a.JobSeeker.Experience.Sum(e => EF.Functions.DateDiffDay(e.StartDate, e.EndDate ?? DateTime.Now)) / 365,
             // Use the information submitted with this application.
@@ -57,7 +56,8 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
             ResumeFile = db.ApplicationDocuments.Where(d => d.ApplicationId == a.Id && d.DocumentType == "Resume").Select(d => d.FilePath).FirstOrDefault(),
         });
 
-    private readonly ApplicantSmsNotifier sms = new();
+    // Email the applicant when the status changes (uses the shared Helper.SendEmailAsync)
+    private readonly ApplicantEmailNotifier mail = new(hp);
 
     // private static bool IsAjax(HttpRequest r) => r.Headers.XRequestedWith == "XMLHttpRequest";
     // Redundant code; refer to Extensions.IsAjax.
@@ -66,7 +66,7 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
     private string? SetStatus(string id, string status, string? remarks = null)
     {
         using var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable);
-        var a = db.JobApplications.Include(a => a.Job).Include(a => a.JobSeeker)
+        var a = db.JobApplications.Include(a => a.Job).ThenInclude(j => j.Company).Include(a => a.JobSeeker)
                   .FirstOrDefault(a => a.Id == id && a.Job.CompanyId == Cid);
 
         if (a == null)
@@ -88,12 +88,20 @@ public class ApplicantDashboardController(DB db, IWebHostEnvironment en) : Contr
             }
         }
 
+        bool changed = a.Status != status;
         a.Status = status;
         if (remarks != null) a.Remarks = remarks;
         db.SaveChanges();
         transaction.Commit();
 
-        sms.Send(a.JobSeeker.Phone, sms.BuildMessage(a.JobSeeker.FirstName + " " + a.JobSeeker.LastName, a.Job.Title, status));
+        // Email only when the status really changed
+        if (changed)
+        {
+            string name = (a.JobSeeker.FirstName + " " + a.JobSeeker.LastName).Trim();
+            string message = mail.BuildMessage(name, a.Job.Title, a.Job.Company.CompanyName, a.Job.Location, status);
+            mail.Send(a.JobSeeker.Email, $"Application update: {a.Job.Title}", message);
+        }
+
         return null;
     }
 
